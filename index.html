@@ -398,7 +398,6 @@
         <b>사진을 골라 주세요</b>
         <small>파일 선택 · 끌어다 놓기 · 붙여넣기<br>전부 브라우저 안에서만 처리돼요</small>
         <button class="pe-pick" id="pePick">사진 선택</button>
-        <input type="file" id="peFile" accept="image/*" hidden>
       </div>
       <div class="pe-work" id="peWork">
         <div class="pe-tip">말랑하게 만들 볼 · 턱 · 배를 브러시로 칠해 주세요</div>
@@ -416,6 +415,7 @@
           </div>
         </div>
       </div>
+      <input type="file" id="peFile" accept="image/*" hidden>
     </div>
     <div class="hint" id="hint"><div class="card"><span class="hand">🖐️</span><span class="htxt">볼을 꼬집어 쭈욱 당겨 보세요<br>놓으면 말랑탱글 출렁이며 돌아와요<em>📷 내 사진도 모찌가 돼요</em></span></div></div>
   </main>
@@ -708,6 +708,7 @@ function load(){
   if(s.v !== 1 && s.v !== 7 && s.v !== 1107) return base;
   base.coin = typeof s.coin === 'number' ? s.coin : base.coin;
   base.cur = PETS.some(p=>p.id===s.cur) ? s.cur : 'cat';
+  if(base.cur === 'custom') base.cur = 'cat';   // 사진은 저장하지 않으므로 빈 편집기로 시작하지 않는다
   base.sound = s.sound !== false;
   base.haptic = s.haptic !== false;
   base.doubleUntil = s.doubleUntil || 0;
