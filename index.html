@@ -3436,7 +3436,8 @@ function openCustomTab(){
   renderMeters();
   [...tabsEl.children].forEach(b=> b.classList.toggle('on', b.dataset.id === 'custom'));
   showPhotoBtn(false);
-  if(!CUSTOM.square){ openEditor(); return; }
+  if(!CUSTOM.square || maskCoverage('custom') < 0.004){ openEditor(); return; }
+  CUSTOM.ready = true;
   ensureCustomPlay();
 }
 
