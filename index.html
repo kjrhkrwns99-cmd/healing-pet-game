@@ -218,14 +218,11 @@
   .act .at{display:flex; flex-direction:column; gap:1px; min-width:0;}
   .act .at b{font-size:12px; letter-spacing:-0.3px; white-space:nowrap;}
   .act .at small{font-size:9.5px; color:var(--ink-soft); font-weight:700; white-space:nowrap;}
-  .act.ad{background:linear-gradient(135deg,#EBFFF7,#DCF5FF); border-color:#C9EFE6;}
-  .act.ad .at small{color:#3FA98F;}
-  .act.ad::after{
-    content:"AD"; position:absolute; top:6px; right:7px; font-size:8px; font-weight:900; letter-spacing:.5px;
-    color:#fff; background:#57C2A8; border-radius:5px; padding:1px 4px;
-  }
-  .act.aff{background:linear-gradient(135deg,#FFF3F6,#FFE9F0); border-color:#FFDCE6;}
-  .act.aff .at small{color:#E0789A;}
+  /* 무료 보너스 버튼 (광고 없이 짧은 충전 연출 뒤 바로 지급) */
+  .act.free{background:linear-gradient(135deg,#FFF8EC,#FFEFF5); border-color:#FFE3D4;}
+  .act.free .at small{color:#E0789A;}
+  .act.free:active .ai{transform:scale(1.14);}
+  .act .ai{transition:transform .18s;}
 
   /* ---------- toast ---------- */
   .toast{
@@ -236,41 +233,36 @@
   }
   .toast.show{opacity:1; transform:translate(-50%,0);}
 
-  /* ---------- ad modal ---------- */
+  /* ---------- modal shell (정보 모달 공용) ---------- */
   .modal{
     position:fixed; inset:0; background:rgba(72,52,40,.42); backdrop-filter:blur(3px);
     display:flex; align-items:center; justify-content:center; padding:26px; z-index:50;
     opacity:0; pointer-events:none; transition:opacity .25s;
   }
   .modal.show{opacity:1; pointer-events:auto;}
-  .adcard{
-    width:100%; max-width:330px; background:#2A2320; border-radius:22px; padding:14px 14px 16px; color:#F5EDE6;
-    box-shadow:0 24px 60px rgba(50,30,20,.45); transform:translateY(10px) scale(.98); transition:.25s;
+
+  /* ---------- free bonus charge (광고 대신 짧은 충전 연출) ---------- */
+  .bonus{
+    position:fixed; left:50%; top:50%; z-index:46; pointer-events:none;
+    transform:translate(-50%,-50%) scale(.94); opacity:0;
+    transition:opacity .2s, transform .26s cubic-bezier(.2,1.3,.5,1);
   }
-  .modal.show .adcard{transform:none;}
-  .adtop{display:flex; align-items:center; justify-content:space-between; font-size:9.5px; letter-spacing:.4px; color:#B9A99C; font-weight:700; margin-bottom:9px;}
-  .adtop .tag{background:#4A3E37; color:#D9C9BC; padding:2px 6px; border-radius:5px; font-weight:900; letter-spacing:.6px;}
-  .adcre{
-    height:158px; border-radius:14px; display:grid; place-items:center; text-align:center; gap:6px; padding:14px;
-    background:linear-gradient(140deg,#6C5CE7 0%,#A66BFF 45%,#FF8FAB 100%);
-    position:relative; overflow:hidden;
+  .bonus.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  .bonuscard{
+    position:relative; display:flex; align-items:center; gap:10px; padding:12px 17px 15px 13px;
+    border-radius:20px; background:rgba(255,255,255,.97); min-width:212px;
+    box-shadow:0 16px 38px rgba(176,136,104,.26), 0 0 0 1px #FFE7D6;
   }
-  .adcre::before{content:""; position:absolute; width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,.16); top:-70px; right:-50px;}
-  .adcre .em{font-size:44px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); animation:bob 2s ease-in-out infinite; position:relative;}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-7px) rotate(4deg);}}
-  .adcre .t1{font-size:14px; font-weight:900; letter-spacing:-0.3px; position:relative;}
-  .adcre .t2{font-size:10.5px; opacity:.9; position:relative;}
-  .adbar{height:5px; border-radius:4px; background:#4A3E37; margin:12px 0 10px; overflow:hidden;}
-  .adbar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#7FD4BE,#B7A6F5); border-radius:4px; transition:width .95s linear;}
-  .adfoot{display:flex; align-items:center; justify-content:space-between; gap:10px;}
-  .adfoot .cd{font-size:11px; color:#B9A99C; font-weight:700;}
-  .adfoot .cd b{color:#FFF; font-size:15px; font-variant-numeric:tabular-nums;}
-  .rewardbtn{
-    border:none; border-radius:12px; padding:10px 16px; font-family:inherit; font-size:12px; font-weight:900;
-    background:#4A3E37; color:#8E8078; cursor:not-allowed; transition:.2s;
-  }
-  .rewardbtn.on{background:linear-gradient(135deg,#7FD4BE,#63C9B4); color:#0F3B33; cursor:pointer; box-shadow:0 8px 18px rgba(99,201,180,.35);}
-  .adnote{font-size:9px; color:#8E8078; text-align:center; margin-top:9px; line-height:1.4;}
+  .bonuscard .bem{font-size:26px; line-height:1; animation:bonusPop 1s ease-in-out infinite;}
+  @keyframes bonusPop{0%,100%{transform:scale(1) rotate(-6deg);}50%{transform:scale(1.15) rotate(6deg);}}
+  .bonuscard .btxt{display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .bonuscard .btxt b{font-size:12.5px; letter-spacing:-.3px; white-space:nowrap;}
+  .bonuscard .btxt small{font-size:10px; font-weight:800; color:#E0789A; white-space:nowrap;}
+  .bonuscard .bbar{position:absolute; left:14px; right:14px; bottom:7px; height:3px; border-radius:2px; background:#F6E7D8; overflow:hidden;}
+  .bonuscard .bbar i{display:block; height:100%; width:0%; border-radius:2px; background:linear-gradient(90deg,#FFC1A8,#FF9BB3);}
+  .bonus.done .bonuscard{box-shadow:0 16px 38px rgba(240,150,160,.32), 0 0 0 1px #FFD7E2;}
+  .bonus.done .bem{animation:none; transform:scale(1.1);}
+  .bonus.done .compound, .bonus.done .bbar{opacity:0; transition:opacity .2s;}
 
   .flash{
     position:fixed; inset:0; pointer-events:none; z-index:45; opacity:0;
@@ -360,35 +352,26 @@
   <section class="actions">
     <button class="act" data-act="treat"><span class="ai">🍬</span><span class="at"><b>간식 주기</b><small>30 🪙 · 애정 +8</small></span></button>
     <button class="act" data-act="toy"><span class="ai">🧶</span><span class="at"><b>같이 놀기</b><small>50 🪙 · 애정 +16</small></span></button>
-    <button class="act ad aff" data-act="ad2x"><span class="ai">🎬</span><span class="at"><b>애정도 2배</b><small>광고 보고 60초 부스트</small></span></button>
-    <button class="act ad" data-act="adgift"><span class="ai">🎁</span><span class="at"><b>특별 간식</b><small>광고 보고 +45 애정</small></span></button>
+    <button class="act free" data-act="bonus2x"><span class="ai">💖</span><span class="at"><b>애정도 2배</b><small>무료 60초 부스트</small></span></button>
+    <button class="act free" data-act="bonusgift"><span class="ai">🍰</span><span class="at"><b>특별 간식</b><small>무료 보너스 +45 애정</small></span></button>
   </section>
 </div>
 
 <div class="toast" id="toast"></div>
 <div class="flash" id="flash"></div>
 
-<div class="modal" id="adModal">
-  <div class="adcard">
-    <div class="adtop"><span class="tag">AD</span><span>AdMob 보상형 광고 · 모의 체험</span></div>
-    <div class="adcre">
-      <div class="em" id="adEmoji">🍬</div>
-      <div class="t1" id="adTitle">몽글 간식 연구소</div>
-      <div class="t2" id="adSub">우리 아이가 좋아하는 그 맛</div>
-    </div>
-    <div class="adbar"><i id="adProgress"></i></div>
-    <div class="adfoot">
-      <div class="cd" id="adCount">3초 뒤 보상</div>
-      <button class="rewardbtn" id="adReward" disabled>보상 받기</button>
-    </div>
-    <div class="adnote">실제 앱에서는 이 자리에 AdMob 보상형 광고가 재생됩니다.</div>
+<div class="bonus" id="bonus" role="status" aria-live="polite">
+  <div class="bonuscard">
+    <div class="bem" id="bonusEmoji">💖</div>
+    <div class="btxt"><b id="bonusTitle">무료 보너스 충전 중…</b><small id="bonusSub">애정도 2배 · 60초</small></div>
+    <div class="bbar compound"><i id="bonusProgress"></i></div>
   </div>
 </div>
 
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.0.0 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.0.1 · 웹앱(PWA) · 오프라인 플레이 지원</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장되고 서버로 보내지 않아요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
@@ -603,7 +586,7 @@ function defaultState(){
   const pets = {};
   PETS.forEach(p => pets[p.id] = newPet());
   return {v:7, coin:140, cur:'cat', pets, sound:true, haptic:true,
-          doubleUntil:0, seenHint:false, adCount:0, assist:true};
+          doubleUntil:0, seenHint:false, bonusCount:0, assist:true};
 }
 function readSave(key){
   try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
@@ -619,7 +602,7 @@ function load(){
   base.haptic = s.haptic !== false;
   base.doubleUntil = s.doubleUntil || 0;
   base.seenHint = !!s.seenHint;
-  base.adCount = s.adCount || 0;
+  base.bonusCount = s.bonusCount || s.adCount || 0;
   base.assist = s.assist !== false;
   PETS.forEach(p=>{
     const q = s.pets && s.pets[p.id];
@@ -2798,76 +2781,84 @@ function doToy(){
   cur().hearts += 2; renderMeters();
 }
 
-/* ============================ ad flow ============================ */
-const adModal = $('adModal'), adCount = $('adCount'), adReward = $('adReward'), adProgress = $('adProgress');
-const AD_CREATIVES = [
-  {em:'🍬', t:'몽글 간식 연구소', s:'우리 아이가 좋아하는 그 맛'},
-  {em:'🧸', t:'포근한 장난감 마켓', s:'오늘도 안겨 자는 인형'},
-  {em:'🛁', t:'거품 목욕 스파', s:'하루 한 번, 힐링 타임'},
-  {em:'☕', t:'달콤 라떼 한 잔', s:'3초면 마음이 따뜻해져요'}
-];
-let adTimer = null, adKind = null;
+/* ============================ 무료 보너스 지급 (광고 없음) ============================ */
+/* 버튼을 누르면 1.4초 동안 반짝임·하트가 돌고 게이지가 차오른 뒤, 별도 확인 없이
+   바로 보상이 들어간다. 하루 제한·대기 시간 없이 언제든 누를 수 있다. */
+const bonusEl = $('bonus'), bonusTitle = $('bonusTitle'), bonusSub = $('bonusSub'),
+      bonusBar = $('bonusProgress'), bonusEmoji = $('bonusEmoji');
+const BONUS = {
+  bonus2x:   {em:'💖', t:'무료 부스트 충전 중…', s:'애정도 2배 · 60초', done:'애정도 2배 시작!', done2:'60초 동안 ×2'},
+  bonusgift: {em:'🍰', t:'무료 간식 준비 중…',   s:'애정 +45 보너스',  done:'특별 간식 도착!', done2:'애정 +45 · 코인 +20'}
+};
+const BONUS_CHARGE_MS = 1400;
+let bonusTimer = null, bonusKind = null, bonusBusy = false;
 
-function openAd(kind){
+function openBonus(kind){
+  if(bonusBusy) return;
+  bonusBusy = true;
+  bonusKind = kind;
   Snd.init();
-  adKind = kind;
-  const c = pick(AD_CREATIVES);
-  $('adEmoji').textContent = c.em;
-  $('adTitle').textContent = c.t;
-  $('adSub').textContent = c.s;
-  adModal.classList.add('show');
-  adReward.classList.remove('on');
-  adReward.disabled = true;
-  adReward.textContent = '보상 받기';
-  adProgress.style.width = '0%';
-  let left = 3;
-  adCount.innerHTML = '<b>' + left + '</b>초 뒤 보상';
-  requestAnimationFrame(()=>{ adProgress.style.width = '33%'; });
-  clearInterval(adTimer);
-  adTimer = setInterval(()=>{
-    left -= 1;
-    if(left > 0){
-      adCount.innerHTML = '<b>' + left + '</b>초 뒤 보상';
-      adProgress.style.width = ((3-left+1)/3*100) + '%';
-      Snd.pop();
-    }else{
-      clearInterval(adTimer);
-      adProgress.style.width = '100%';
-      adCount.textContent = '광고 시청 완료!';
-      adReward.disabled = false;
-      adReward.classList.add('on');
-      adReward.textContent = '보상 받기 ✨';
-      Snd.chime();
-    }
-  }, 1000);
+  const b = BONUS[kind] || BONUS.bonusgift;
+  bonusEmoji.textContent = b.em;
+  bonusTitle.textContent = b.t;
+  bonusSub.textContent = b.s;
+  bonusBar.style.transition = 'none';
+  bonusBar.style.width = '0%';
+  bonusEl.classList.remove('done');
+  bonusEl.classList.add('show');
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      bonusBar.style.transition = 'width ' + (BONUS_CHARGE_MS/1000) + 's linear';
+      bonusBar.style.width = '100%';
+    });
+  });
+  /* 짧은 반짝임 · 하트 연출 */
+  const cx = W*0.5, cy = H*0.5;
+  spawnRing(cx, cy, '#FFC1A8');
+  for(let i=0;i<6;i++){
+    setTimeout(()=>{
+      spawnSpark(cx + rnd(-95,95), cy + rnd(-70,70));
+      if(i % 2 === 0) spawnHeart(cx + rnd(-80,80), cy + rnd(-50,60), false);
+    }, i*200);
+  }
+  Snd.pop();
+  clearTimeout(bonusTimer);
+  bonusTimer = setTimeout(grantBonus, BONUS_CHARGE_MS);
 }
-function closeAd(){ adModal.classList.remove('show'); clearInterval(adTimer); }
 
-adReward.addEventListener('click', ()=>{
-  if(adReward.disabled) return;
-  closeAd();
-  S.adCount = (S.adCount||0) + 1;
+function grantBonus(){
+  const kind = bonusKind;
+  const b = BONUS[kind] || BONUS.bonusgift;
+  bonusEl.classList.add('done');
+  bonusTitle.textContent = b.done;
+  bonusSub.textContent = b.done2 || '바로 받았어요';
+  S.bonusCount = (S.bonusCount || 0) + 1;
   save();
-  if(adKind === 'ad2x'){
+  Snd.fanfare();
+  if(kind === 'bonus2x'){
     S.doubleUntil = Date.now() + 60000;
     say('애정도 2배! 60초 동안 몽글몽글', 3000);
-    toast('🎬 보상 지급 · 애정도 ×2 (60초)');
+    toast('💖 무료 부스트 · 애정도 ×2 (60초)');
     updateDoubleBadge();
-    Snd.fanfare();
     for(let i=0;i<16;i++) spawnHeart(W/2 + rnd(-80,80), H*0.5 + rnd(-50,50), true);
+    spawnRing(W/2, H*0.5, '#FFB98F');
   }else{
     const p = petById(S.cur);
     addAffection(45);
     addCoins(20);
     say(pick(p.lines.treat[levelOf(cur().aff)]), 2600);
-    toast('🎁 특별 간식 도착! 애정 +45, 코인 +20');
-    Snd.fanfare();
+    toast('🍰 무료 특별 간식 · 애정 +45, 코인 +20');
     const cx = W/2, cy = H*0.5;
     for(let i=0;i<20;i++) spawnHeart(cx + rnd(-70,70), cy + rnd(-50,50), true);
     for(let i=0;i<12;i++) spawnSpark(cx + rnd(-100,100), cy + rnd(-60,80));
     spawnRing(cx, cy, '#FFC1A8');
   }
-});
+  clearTimeout(bonusTimer);
+  bonusTimer = setTimeout(()=>{
+    bonusEl.classList.remove('show');
+    bonusBusy = false;
+  }, 900);
+}
 
 function updateDoubleBadge(){
   const on = isDouble();
@@ -2883,8 +2874,8 @@ document.querySelectorAll('.act').forEach(btn=>{
     const a = btn.dataset.act;
     if(a === 'treat') doTreat();
     else if(a === 'toy') doToy();
-    else if(a === 'ad2x') openAd('ad2x');
-    else if(a === 'adgift') openAd('adgift');
+    else if(a === 'bonus2x') openBonus('bonus2x');
+    else if(a === 'bonusgift') openBonus('bonusgift');
   });
 });
 

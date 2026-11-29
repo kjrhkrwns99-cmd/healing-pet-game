@@ -79,13 +79,18 @@ python3 -m http.server 8000
 - `index.html` — `og:url`·`og:image`·`twitter:url`·`twitter:image` 를 GitHub Pages 절대 URL 로 변경
 - 라이브: https://kjrhkrwns99-cmd.github.io/healing-pet-game/
 
-## 5. 광고(수익화) 연결
+## 5. 보너스 버튼 · 광고(수익화) 연결
 
-지금 게임 안의 `애정도 2배` · `특별 간식` 은 **모의 광고 화면**(3초 카운트 → 보상)입니다.
-실제 수익을 내려면 아래 중 하나로 교체해야 합니다.
+지금 게임 안의 `애정도 2배` · `특별 간식` 은 **광고 없는 무료 보너스**입니다 (v1.0.1).
+- 버튼을 누르면 1.4초 동안 하트·반짝임과 함께 게이지가 차오른 뒤, 별도 확인 없이 바로 보상이 들어갑니다
+  (`애정도 2배 · 60초` / `특별 간식 · 애정 +45, 코인 +20`). 하루 제한·쿨타임은 없습니다.
+- `AD` 배지와 `광고 보고 …` 문구, AdMob 모의 광고 모달은 모두 제거했습니다. (문구: `무료 60초 부스트` / `무료 보너스 +45 애정`)
+
+실제 수익을 내려면 아래 중 하나로 연결해야 합니다.
 
 - **웹(PWA/웹 배포)**: Google AdSense — `index.html` 에 광고 스크립트 삽입, 보상형은 AdSense에 없으므로 일반/전면 광고로 대체
-- **Android 앱(WebView 래핑)**: Google AdMob 보상형 — 네이티브 브리지로 `showRewardedAd()` 호출, 기존 모의 모달 코드 자리에 연결
+- **Android 앱(WebView 래핑)**: Google AdMob 보상형 — 네이티브 브리지로 `showRewardedAd()` 호출,
+  `openBonus()` 첫머리(또는 `grantBonus()` 직전)에 연결하면 지금의 충전 연출을 그대로 살릴 수 있습니다
 - 광고를 붙인 뒤 `privacy.html` 3항(광고 및 쿠키) 내용이 실제와 맞는지 다시 확인하고, Play Console 의 **데이터 보안** 항목에
   "광고 ID 수집"을 체크해야 합니다. (지금 문구는 광고 도입을 전제로 이미 작성되어 있습니다)
 
@@ -97,7 +102,7 @@ python3 -m http.server 8000
 
 ```bash
 cd /workspace
-python3 pet_build_tmp/patch_index.py          # index.html 재생성 (원본 → 패키지)
+python3 pet_build_tmp/patch_index.py          # index.html 재생성 (원본 → 패키지, 모의 광고→무료 보너스 포함)
 python3 pet_build_tmp/make_icons.py           # 아이콘 세트
 python3 pet_build_tmp/make_feature_graphic.py # 피처 그래픽
 LD_LIBRARY_PATH=/workspace/tmp/sysroot/usr/lib/x86_64-linux-gnu \
@@ -108,8 +113,10 @@ LD_LIBRARY_PATH=/workspace/tmp/sysroot/usr/lib/x86_64-linux-gnu \
 
 ## 7. 검증 결과 (2026-11-29)
 
-`verify_package.py` 자동 검증 **PASS**
+`verify_package.py` 자동 검증 **PASS** (v1.0.1, 캐시 `healing-pet-v1.0.1`)
 - 모든 파일 200 (index·manifest·sw·privacy·아이콘 6종·스토어 자산 4종), 4xx/5xx 0건
+- `test_bonus_flow.py` — 하단 두 버튼에 `AD` 배지·광고 문구 없음, 모의 광고 모달 없음, 클릭 → 1.4초 충전 → 자동 지급
+  (`애정도 2배` 60초 지속 / `특별 간식` 애정 +45·코인 +20), 오버레이 자동 사라짐, 콘솔 에러 0
 - WebGL 렌더러 `webgl-squish-v9` 정상, `glErr` 없음, 약 58fps
 - 탭 전환·간식 주기·스퀴시(눌림) 반응 정상, 콘솔 에러 0 · 경고 0 · pageerror 0
 - 서비스워커 등록·활성, 프리캐시 10개 항목, **오프라인 새로고침에서도 게임 실행**
