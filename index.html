@@ -88,7 +88,7 @@
   .iconbtn.off{opacity:.42;}
 
   /* ---------- pet tabs ---------- */
-  .tabs{display:grid; grid-template-columns:repeat(4,1fr); gap:7px;}
+  .tabs{display:grid; grid-template-columns:repeat(5,1fr); gap:6px;}
   .tab{
     position:relative; border:1.5px solid transparent; border-radius:18px; padding:7px 4px 6px;
     background:rgba(255,255,255,.62); display:flex; flex-direction:column; align-items:center; gap:2px;
@@ -305,6 +305,58 @@
     .coin{padding:6px 10px 6px 8px; font-size:12.5px;}
   }
 
+  /* ---------- '내 사진' tab ---------- */
+  .tab .te{font-size:18px;}
+  .tab[data-id="custom"] .te{filter:none;}
+  .tab[data-id="custom"].on{background:linear-gradient(180deg,#FFF,#FFF2E7);}
+
+  /* ---------- 내 사진 모찌 에디터 ---------- */
+  .photoed{
+    position:absolute; inset:0; z-index:22; display:none; flex-direction:column; align-items:center;
+    justify-content:flex-start; gap:8px; padding:10px 10px 12px; border-radius:28px;
+    background:linear-gradient(180deg, rgba(255,252,246,.97), rgba(255,246,235,.97));
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); touch-action:none;
+  }
+  .photoed.show{display:flex;}
+  .photoed.drag{background:linear-gradient(180deg,#FFF7EE,#FFEBDD); box-shadow:inset 0 0 0 3px #FFC9A8;}
+  .pe-top{width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 4px;}
+  .pe-top b{font-size:12.5px; letter-spacing:-0.3px;}
+  .pe-top span{font-size:9.5px; color:#A08A79; font-weight:700; flex:1 1 auto; text-align:center;}
+  .pe-x{border:none; background:#FFF; width:26px; height:26px; border-radius:50%; font-size:12px;
+        box-shadow:0 4px 12px rgba(176,136,104,.16); cursor:pointer; color:#8C7361; flex:0 0 auto;}
+  .pe-box{position:relative; border-radius:16px; overflow:hidden; background:#FFF;
+          box-shadow:0 10px 24px rgba(176,136,104,.18); flex:0 0 auto; display:none;}
+  .pe-box img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block;}
+  .pe-box canvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair;}
+  .pe-drop{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
+    width:100%; flex:1 1 auto; min-height:0; border:2.5px dashed #FFCDB2; border-radius:20px;
+    background:rgba(255,255,255,.55); color:#8C7361; text-align:center; padding:14px; cursor:pointer;}
+  .pe-drop .em{font-size:32px;}
+  .pe-drop b{font-size:13px;}
+  .pe-drop small{font-size:10px; color:#A08A79; line-height:1.5;}
+  .pe-pick{margin-top:3px; border:none; border-radius:999px; padding:9px 18px; font-family:inherit;
+    font-size:11.5px; font-weight:900; color:#fff; background:linear-gradient(135deg,#FFB08A,#F27795);
+    box-shadow:0 8px 18px rgba(240,150,160,.32); cursor:pointer;}
+  .pe-work{display:none; flex-direction:column; align-items:center; gap:6px; width:100%; flex:1 1 auto; min-height:0;}
+  .pe-tip{font-size:10px; color:#A08A79; font-weight:700; letter-spacing:-0.2px; text-align:center;}
+  .pe-tools{width:100%; display:flex; flex-direction:column; gap:6px; padding:0 2px;}
+  .pe-row{display:flex; align-items:center; gap:6px;}
+  .pe-row .lb{font-size:10px; font-weight:800; color:#8C7361; width:32px; flex:0 0 auto;}
+  .pe-row input[type=range]{flex:1 1 auto; accent-color:#F27795; min-width:0;}
+  .pe-mini{border:1px solid #FFE0CC; background:#FFF; border-radius:10px; padding:6px 8px;
+    font-family:inherit; font-size:10px; font-weight:800; color:#8C7361; cursor:pointer; white-space:nowrap;}
+  .pe-mini.on{background:linear-gradient(135deg,#FFE3D0,#FFD6E2); border-color:#FFC9B2; color:#D9647F;}
+  .pe-go{flex:1 1 auto; border:none; border-radius:14px; padding:10px 14px; font-family:inherit;
+    font-size:12.5px; font-weight:900; color:#fff; cursor:pointer;
+    background:linear-gradient(135deg,#FFB08A,#F27795); box-shadow:0 10px 22px rgba(240,150,160,.36);}
+  .pe-go:active{transform:scale(.98);}
+  #photoBtn{
+    position:absolute; right:11px; top:11px; z-index:9; display:none; align-items:center; gap:4px;
+    padding:7px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.9);
+    background:rgba(255,255,255,.82); font-family:inherit; font-size:10.5px; font-weight:800; color:#A08A79;
+    box-shadow:0 6px 16px rgba(176,136,104,.15); cursor:pointer;
+  }
+  #photoBtn.show{display:flex;}
 </style>
 </head>
 <body>
@@ -333,7 +385,39 @@
     <button class="handtoggle on" id="handToggle" aria-label="두 손 쓰다듬기"><span class="ic">👐</span>두 손 <span class="st" id="handSt">ON</span></button>
     <div class="combo" id="combo">💗 연속 <b id="comboNum">0</b></div>
     <div class="dblbadge" id="dblBadge">애정도 ×2 · <b id="dblLeft">60</b>초</div>
-    <div class="hint" id="hint"><div class="card"><span class="hand">🖐️</span><span class="htxt">볼을 잡고 옆으로 쭈욱 당겨 보세요<br>양손으로 양볼을 늘리면 더 쫀득해요<em>떼면 스르륵 돌아와요</em></span></div></div>
+    <button id="photoBtn" aria-label="내 사진 바꾸기">📷 사진 바꾸기</button>
+    <div class="photoed" id="photoEd">
+      <div class="pe-top">
+        <b>내 사진 모찌</b>
+        <span>사진은 이 기기 밖으로 나가지 않아요</span>
+        <button class="pe-x" id="peClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="pe-box" id="peBox"><img id="pePhoto" alt=""><canvas id="pePaint"></canvas></div>
+      <div class="pe-drop" id="peDrop">
+        <div class="em">📷</div>
+        <b>사진을 골라 주세요</b>
+        <small>파일 선택 · 끌어다 놓기 · 붙여넣기<br>전부 브라우저 안에서만 처리돼요</small>
+        <button class="pe-pick" id="pePick">사진 선택</button>
+        <input type="file" id="peFile" accept="image/*" hidden>
+      </div>
+      <div class="pe-work" id="peWork">
+        <div class="pe-tip">말랑하게 만들 볼 · 턱 · 배를 브러시로 칠해 주세요</div>
+        <div class="pe-tools">
+          <div class="pe-row">
+            <span class="lb">브러시</span>
+            <input type="range" id="peSize" min="12" max="90" value="46">
+            <button class="pe-mini" id="peEraser">🧽 지우개</button>
+            <button class="pe-mini" id="peAll">전체</button>
+            <button class="pe-mini" id="peReset">초기화</button>
+          </div>
+          <div class="pe-row">
+            <button class="pe-mini" id="peOther">다른 사진</button>
+            <button class="pe-go" id="pePlay">놀기! 🍡</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hint" id="hint"><div class="card"><span class="hand">🖐️</span><span class="htxt">볼을 꼬집어 쭈욱 당겨 보세요<br>놓으면 말랑탱글 출렁이며 돌아와요<em>📷 내 사진도 모찌가 돼요</em></span></div></div>
   </main>
 
   <section class="meters">
@@ -371,7 +455,7 @@
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.0.1 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.0.2 · v10 모찌볼 · 웹앱(PWA) · 오프라인 플레이 지원</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장되고 서버로 보내지 않아요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
@@ -570,6 +654,32 @@ const PETS = [
         ['같이 굴리면 두 배로 재밌어요','숨이 차지만 행복해요'],
         ['놀이 끝나면 볼에 당신 생각 저장','내일도 놀아줘요']
       ]
+    }
+  },
+  {
+    id:'custom', name:'내 사진', emoji:'📷', accent:'#FFB98F', sound:{type:'purr', base:80},
+    custom:true,
+    intro:'말랑하게 칠한 곳을 꼬집어 보세요',
+    bg:['#FCE9D9','#FBE3CE','#F8DCC4'],
+    body:{
+      head:{c:[0.50,0.34], r:[0.30,0.26]},
+      cheeks:[],
+      belly:{c:[0.50,0.70], r:[0.28,0.22]},
+      ears:[],
+      sil:[{c:[0.50,0.45], r:[0.44,0.44]}]
+    },
+    face:{c:[0.50,0.40], r:[0.20,0.16]},
+    partLines:{
+      custom:['말랑말랑… 좋아요','거기 쫀득해요','한 번 더 당겨 주세요'],
+      head:['말랑말랑… 좋아요'], cheek:['볼이 쫀득해요'], chin:['턱이 간질간질'],
+      belly:['배가 말랑해요'], ear:['귀는 살살'], body:['손이 따뜻해요']
+    },
+    lines:{
+      rub:[['말랑말랑… 좋아요','손이 따뜻해요'],['기분 좋아요','한 번 더 만져 주세요'],
+           ['쫀득쫀득해요','여기가 제일 좋아요'],['계속 만져 주세요','마음이 몽글몽글'],
+           ['당신 손이 제일 좋아요','평생 이렇게 있고 싶어요']],
+      treat:[['냠냠… 맛있어요'],['한 입 더요'],['달콤해요'],['당신이 주면 다 좋아요'],['마음이 빵빵해요']],
+      toy:[['같이 놀아요!'],['신나요!'],['한 번 더!'],['숨이 차지만 행복해요'],['내일도 놀아줘요']]
     }
   }
 ];
@@ -830,6 +940,28 @@ Object.assign(Snd, {
     src.start(t); src.stop(t + 0.36);
     this.tone(96 + 18*k, 0.28, 'sine', 0.026, 74);
   },
+  /* letting go of a mochi cheek: a soft elastic 'boing' that falls in pitch */
+  boing(k){
+    if(!this.ok()) return;
+    k = Math.max(0.15, Math.min(1, k));
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(330 + 240*k, t);
+    o.frequency.exponentialRampToValueAtTime(148 + 42*k, t + 0.26);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.020 + 0.018*k, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.36);
+    const src = this.noiseSrc(0.55);
+    const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 980;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.exponentialRampToValueAtTime(0.012, t + 0.02);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+    src.connect(lp); lp.connect(ng); ng.connect(this.master);
+    src.start(t); src.stop(t + 0.17);
+  },
   settle(){
     if(!this.ok()) return;
     this.tone(132, 0.17, 'sine', 0.050, 102);
@@ -1032,9 +1164,12 @@ const VIEW = {s:0, draw:0, cx:0, cy:0, x0:0, y0:0, os:1.06};
 let lastMat = null;
 
 function layoutStage(){
-  const s = Math.min(W*1.30, H*0.92);
+  /* a built-in animal photo is cropped to fill the stage; a user's own photo is fitted so
+     the whole picture is visible while it is being kneaded */
+  const own = (S.cur === 'custom');
+  const s = own ? Math.min(W*0.96, H*0.80) : Math.min(W*1.30, H*0.92);
   VIEW.s = s;
-  VIEW.draw = s * VIEW.os;
+  VIEW.draw = s * (own ? 0.94 : VIEW.os);
   VIEW.cx = W/2;
   VIEW.cy = H*0.52;
   VIEW.x0 = VIEW.cx - VIEW.draw/2;
@@ -1050,6 +1185,7 @@ function sizeStage(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   layoutStage();
   GL.resize(W, H, DPR);
+  if(CUSTOM.open && CUSTOM.square) peLayout();
 }
 function uvAt(x, y){
   return {u:(x - VIEW.x0)/VIEW.draw, v:(y - VIEW.y0)/VIEW.draw};
@@ -1058,7 +1194,7 @@ function pxOf(u, v){
   return {x: VIEW.x0 + u*VIEW.draw, y: VIEW.y0 + v*VIEW.draw};
 }
 
-/* ============================ v9 · squishy pull + press (WebGL) ============================ */
+/* ============================ v10 · mochi mask + springy pull (WebGL) ============================ */
 /* The photograph is still drawn on one quad and the background never moves; what changed is
    the field inside the fur. Two things happen under a finger:
 
@@ -1076,7 +1212,14 @@ function pxOf(u, v){
    Eyes and muzzle are held as small rigid islands: inside them the field is a constant
    translation (the feature travels with the fur) and only outside them does it stretch, so
    an eyeball can slide but never tear. The island is placed at the fixed point D with
-   D = centre - pull(D), which is where that piece of fur actually lands. */
+   D = centre - pull(D), which is where that piece of fur actually lands.
+
+   v10 adds a WEIGHT MASK: every deformation (sink and pull alike) is multiplied by the
+   painted softness map of the photo, sampled at the point being drawn. Whatever is not
+   painted — eyes, nose, ear tips, paws, the studio backdrop — is left at weight 0 and is
+   therefore pixel-for-pixel immovable, however hard two hands pull beside it. The built-in
+   animals get a mask generated from their own part ellipses (head / cheeks / belly, minus
+   the eyes and muzzle); a user's own photo gets the mask they paint with the brush. */
 
 const DENT_R_MAX = 3;
 const SHIELD_N = 4;
@@ -1090,7 +1233,7 @@ const DENT_SHADE = {
 };
 
 /* the shape of the pull field, mirrored in JS below (PULL below) */
-const PULL_K = { THIN: 0.20, KN: 1.35, STOR: 0.55, AX0: 0.12, AX1: 1.00, A0: -0.62, A1: 0.34 };
+const PULL_K = { THIN: 0.20, KN: 1.35, STOR: 0.55, AX0: 0.05, AX1: 1.00, A0: -0.62, A1: 0.34 };
 const SHIELD_K = { r0: 1.00, r1: 2.60 };   // island core -> blend end, in feature radii
 
 const GL = (function(){
@@ -1112,6 +1255,8 @@ const GL = (function(){
     '#endif',
     'uniform sampler2D uTex0;',
     'uniform sampler2D uTex1;',
+    'uniform sampler2D uMask;',    // softness weight: red = how much this pixel may give
+    'uniform float uMaskOn;',
     'uniform float uHappy;',
     'uniform vec3  uPhoto;',      // photo origin (stage px) + photo side (stage px)
     'uniform float uStageH;',     // stage height in CSS px
@@ -1141,7 +1286,7 @@ const GL = (function(){
     'const float THIN   = 0.200;',
     'const float KN     = 1.350;',
     'const float STOR   = 0.550;',
-    'const float AX0    = 0.120;',
+    'const float AX0    = 0.050;',
     'const float AX1    = 1.000;',
     'const float A0     = -0.620;',
     'const float A1     = 0.340;',
@@ -1151,6 +1296,11 @@ const GL = (function(){
     'void main(){',
     '  vec2 frag = vec2(gl_FragCoord.x, uStageH * uDpr - gl_FragCoord.y) / uDpr;',
     '  vec2 uv = (frag - uPhoto.xy) / uPhoto.z;',
+    '  float mw = 1.0;',
+    '  if(uMaskOn > 0.5){',
+    '    float mv = texture2D(uMask, clamp(uv, 0.0, 1.0)).r;',
+    '    mw = clamp(mv, 0.0, 1.0);',
+    '  }',
     '',
     '  vec2 pressOff = vec2(0.0);',
     '  vec2 pullOff  = vec2(0.0);',
@@ -1161,7 +1311,7 @@ const GL = (function(){
     '  for(int i = 0; i < 3; i++){',
     /* ---------- 1. the pad sinking into the fur ---------- */
     '    vec4 D = uDent[i];',
-    '    float p = D.w;',
+    '    float p = D.w * mw;',
     '    vec2 d = uv - D.xy;',
     '    float rr = length(d);',
     '    if(p > 0.0015){',
@@ -1184,7 +1334,7 @@ const GL = (function(){
     '    }',
     /* ---------- 2. the fur gripped and drawn out ---------- */
     '    vec4 Pu = uPull[i];',
-    '    float pa = Pu.w;',
+    '    float pa = Pu.w * mw;',
     '    float pmm = length(Pu.xy);',
     '    if(pa > 0.002 && pmm > 1e-4){',
     '      vec2 uP = Pu.xy / pmm;',
@@ -1279,7 +1429,7 @@ const GL = (function(){
     const loc = g.getAttribLocation(p, 'aPos');
     g.enableVertexAttribArray(loc);
     g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
-    ['uTex0','uTex1','uHappy','uPhoto','uStageH','uDpr','uAO','uRim','uContrast'].forEach(n=>{ st.loc[n] = g.getUniformLocation(p, n); });
+    ['uTex0','uTex1','uMask','uMaskOn','uHappy','uPhoto','uStageH','uDpr','uAO','uRim','uContrast'].forEach(n=>{ st.loc[n] = g.getUniformLocation(p, n); });
     st.loc.uDent = g.getUniformLocation(p, 'uDent[0]');
     st.loc.uDrag = g.getUniformLocation(p, 'uDrag[0]');
     st.loc.uPull = g.getUniformLocation(p, 'uPull[0]');
@@ -1312,10 +1462,23 @@ const GL = (function(){
     const rec = PetImgs[id];
     if(!rec || !rec.b || !rec.b.complete || !rec.b.naturalWidth) return;
     const g = st.gl;
-    const slot = st.tex[id] || (st.tex[id] = {base:null, happy:null});
+    const slot = st.tex[id] || (st.tex[id] = {base:null, happy:null, mask:null});
     if(!slot.base) slot.base = upload(g, rec.b);
     if(!slot.happy && rec.h && rec.h.complete && rec.h.naturalWidth) slot.happy = upload(g, rec.h);
+    if(!slot.mask){
+      const mc = (typeof maskCanvasFor === 'function') ? maskCanvasFor(id) : null;
+      if(mc) slot.mask = upload(g, mc);
+    }
     st.curId = id;
+  }
+  /* throw away the uploaded textures (a new '내 사진' replaces the old one) */
+  function invalidate(id){
+    const slot = st.tex[id];
+    if(slot && st.gl){
+      for(const k of ['base','happy','mask']) if(slot[k]) st.gl.deleteTexture(slot[k]);
+    }
+    delete st.tex[id];
+    if(st.curId === id) st.curId = null;
   }
   /* resize the drawing buffer to the stage */
   function resize(W, H, dpr){
@@ -1372,7 +1535,13 @@ const GL = (function(){
         Dx = f[0] - o[0]; Dy = f[1] - o[1];
       }
       const o = pullOffAt(Dx, Dy, list);
-      out.push({u:Dx, v:Dy, rx:f[2], ry:f[3], ox:o[0], oy:o[1]});
+      /* the island may only travel where the softness mask allows it: on the built-in
+         animals the eye is cut out of the mask, so it is nailed in place exactly. */
+      const mw = (typeof maskAtUV === 'function') ? maskAtUV(Pet.id, f[0], f[1]) : 1;
+      /* mw = how much this feature may travel. Where the mask holds it still, the island is
+         switched off entirely: the mask's own taper already brings the field to zero there,
+         and a second shrink on top of it would crease the fur around the eye. */
+      out.push({u:Dx, v:Dy, rx:f[2], ry:f[3], ox:o[0]*mw, oy:o[1]*mw, w:0});
     }
     return out;
   }
@@ -1404,7 +1573,7 @@ const GL = (function(){
       const f = sh[j];
       if(!f) continue;
       sa[j*4] = f.u; sa[j*4+1] = f.v; sa[j*4+2] = f.rx; sa[j*4+3] = f.ry;
-      sb[j*4] = f.ox; sb[j*4+1] = f.oy; sb[j*4+2] = 1; sb[j*4+3] = 0;
+      sb[j*4] = f.ox; sb[j*4+1] = f.oy; sb[j*4+2] = (f.w == null ? 1 : f.w); sb[j*4+3] = 0;
     }
     g.uniform4fv(st.loc.uShield, sa);
     g.uniform4fv(st.loc.uShieldO, sb);
@@ -1420,18 +1589,27 @@ const GL = (function(){
     g.uniform1i(st.loc.uTex0, 0);
     g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, slot.happy || slot.base);
     g.uniform1i(st.loc.uTex1, 1);
+    g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, slot.mask || slot.base);
+    g.uniform1i(st.loc.uMask, 2);
+    g.uniform1f(st.loc.uMaskOn, slot.mask ? 1 : 0);
     g.drawArrays(g.TRIANGLES, 0, 6);
     st.frames++; st.drawCalls++;
     return list;
   }
   /* the offset the shader applies at a photo uv, mirrored in JS (press + pull + islands) */
+  function maskW(u, v){
+    const id = st.curId || Pet.id;
+    if(typeof maskAtUV !== 'function') return 1;
+    return maskAtUV(id, u, v);
+  }
   function dispAt(u, v){
     const list = dentList();
+    const mw = maskW(u, v);
     let px = 0, py = 0, dep = 0;
     for(let i=0;i<list.length;i++){
       const D = list[i];
       const p = D.press;
-      if(p > 0.0015){
+      if(p > 0.0015 && mw > 0.001){
         const dx = u - D.u, dy = v - D.v;
         const rr = Math.hypot(dx, dy);
         const ang = Math.atan2(dy, dx);
@@ -1441,8 +1619,8 @@ const GL = (function(){
           const t = Math.max(1 - dn*dn, 1e-6), h = Math.pow(t, 1.5);
           const bowl = smoothstepJs(1, 0, dn) * (1 - 0.40) + h * 0.40;
           const ux2 = rr > 1e-6 ? dx/rr : 0, uy2 = rr > 1e-6 ? dy/rr : 0;
-          px += ux2 * (0.016 * dn * bowl * p) - (D.dragX || 0) * bowl * p * 0.45;
-          py += uy2 * (0.016 * dn * bowl * p) - (D.dragY || 0) * bowl * p * 0.45;
+          px += (ux2 * (0.016 * dn * bowl * p) - (D.dragX || 0) * bowl * p * 0.45) * mw;
+          py += (uy2 * (0.016 * dn * bowl * p) - (D.dragY || 0) * bowl * p * 0.45) * mw;
           dep += bowl * p;
         }
       }
@@ -1452,11 +1630,12 @@ const GL = (function(){
       const s = pullOne(u, v, list[i]);
       ox -= s[0]; oy -= s[1];
     }
+    ox *= mw; oy *= mw;
     const sh = shieldNow(list);
     for(let j=0;j<sh.length;j++){
       const f = sh[j];
       const dd2 = Math.hypot((u - f.u)/f.rx, (v - f.v)/f.ry);
-      const m = 1 - smoothstepJs(SHIELD_K.r0, SHIELD_K.r1, dd2);
+      const m = (1 - smoothstepJs(SHIELD_K.r0, SHIELD_K.r1, dd2)) * (f.w == null ? 1 : f.w);
       ox = ox * (1 - m) + f.ox * m;
       oy = oy * (1 - m) + f.oy * m;
     }
@@ -1476,11 +1655,13 @@ const GL = (function(){
         const s = pullOne(u, v, list[i]);
         px -= s[0]; py -= s[1];
       }
+      const mw = maskW(u, v);
+      px *= mw; py *= mw;
       const sh = shieldNow(list);
       for(let j=0;j<sh.length;j++){
         const f = sh[j];
         const dd2 = Math.hypot((u - f.u)/f.rx, (v - f.v)/f.ry);
-        const m = 1 - smoothstepJs(SHIELD_K.r0, SHIELD_K.r1, dd2);
+        const m = (1 - smoothstepJs(SHIELD_K.r0, SHIELD_K.r1, dd2)) * (f.w == null ? 1 : f.w);
         px = px * (1 - m) + f.ox * m;
         py = py * (1 - m) + f.oy * m;
       }
@@ -1512,7 +1693,7 @@ const GL = (function(){
     }
     return m;
   }
-  return {st, init, bind, resize, draw, dispAt, jacobian, fieldRange, pullOne, pullOffAt, shieldNow, fsSrc: FS};
+  return {st, init, bind, invalidate, resize, draw, dispAt, jacobian, fieldRange, pullOne, pullOffAt, shieldNow, maskW, fsSrc: FS};
 })();
 
 /* ---------- fallback for a device without WebGL ---------- */
@@ -1658,6 +1839,13 @@ function bindPet(id){
   const p = petById(id), rec = PetImgs[id];
   if(!rec){ Pet.ready = false; return; }
   Pet.id = id;
+  if(id === 'custom'){
+    Pet.base = rec.b;
+    Pet.ready = !!(rec.b && rec.b.complete && rec.b.naturalWidth);
+    Pet.happy = null;
+    Pet.bleed = null;
+    return;
+  }
   const apply = ()=>{
     if(Pet.id !== id) return;
     Pet.base = rec.b;
@@ -1681,6 +1869,12 @@ function ellD(u, v, el){
 }
 function partAt(x, y){
   const p = petById(S.cur);
+  if(!p) return 'body';
+  if(p.id === 'custom'){
+    const q = uvAt(x, y);
+    if(q.u < -0.02 || q.u > 1.02 || q.v < -0.02 || q.v > 1.02) return 'body';
+    return 'custom';
+  }
   const B = p.body, F = p.face;
   const {u, v} = uvAt(x, y);
   if(u < -0.06 || u > 1.06 || v < -0.06 || v > 1.06) return 'body';
@@ -1694,7 +1888,7 @@ function partAt(x, y){
   if(ellD(u,v,B.head) < 1.15) return 'head';
   return 'body';
 }
-const PART_KR = {head:'머리', cheek:'볼', chin:'턱', belly:'배', ear:'귀', body:'몸'};
+const PART_KR = {head:'머리', cheek:'볼', chin:'턱', belly:'배', ear:'귀', body:'몸', custom:'말랑한 곳'};
 
 const CHIN_LINES = {
   cat:      ['턱… 살살 긁어줘 냥', '턱 밑이 간질간질해', '거기 좋아… 골골골'],
@@ -1708,6 +1902,7 @@ function partLinesOf(part){
   return p.partLines[part] || p.partLines.body;
 }
 function partSoundAt(part){
+  if(part === 'custom'){ Snd.squishPull(0.4); return; }
   if(part === 'chin'){ Snd.tapFur(); return; }
   Snd.partSound(part);
 }
@@ -1722,12 +1917,13 @@ const DENT = {
      pmax — the greatest the fur may travel (photo width fraction). Each pmax is set so that
             pmax x (steepness of the pull field) <= 0.55, which is what keeps the map from
             folding over itself however hard two hands pull. */
-  head:  {rad:0.080, deep:0.96, pull:0.300, pmax:0.100, dark:1.00, sheen:0.60},
-  cheek: {rad:0.062, deep:1.05, pull:0.300, pmax:0.105, dark:1.12, sheen:0.72},
-  chin:  {rad:0.055, deep:0.92, pull:0.260, pmax:0.085, dark:0.95, sheen:0.58},
-  belly: {rad:0.090, deep:0.96, pull:0.340, pmax:0.115, dark:0.90, sheen:0.50},
+  head:  {rad:0.080, deep:0.96, pull:0.300, pmax:0.108, dark:1.00, sheen:0.60},
+  cheek: {rad:0.062, deep:1.05, pull:0.300, pmax:0.112, dark:1.12, sheen:0.72},
+  chin:  {rad:0.055, deep:0.92, pull:0.260, pmax:0.090, dark:0.95, sheen:0.58},
+  belly: {rad:0.090, deep:0.96, pull:0.340, pmax:0.122, dark:0.90, sheen:0.50},
   ear:   {rad:0.055, deep:0.82, pull:0.220, pmax:0.075, dark:0.66, sheen:0.62},
-  body:  {rad:0.075, deep:0.94, pull:0.320, pmax:0.105, dark:0.92, sheen:0.54}
+  body:  {rad:0.075, deep:0.94, pull:0.320, pmax:0.112, dark:0.92, sheen:0.54},
+  custom:{rad:0.080, deep:1.00, pull:0.330, pmax:0.120, dark:1.02, sheen:0.66}
 };
 
 /* Eyes and muzzle are held rigid: the fur around them stretches, the eyeball itself only
@@ -1738,6 +1934,157 @@ const PROTECT = {
   capybara: [[0.369,0.232,0.042,0.038],[0.591,0.227,0.042,0.038],[0.480,0.360,0.035,0.030]],
   hamster:  [[0.433,0.291,0.034,0.032],[0.582,0.301,0.034,0.032],[0.505,0.390,0.030,0.026]]
 };
+
+/* ============================ v10 · softness masks ============================ */
+/* A mask is a 512 x 512 grey map in photo coordinates: 255 = this pixel may be pulled like
+   mochi, 0 = it is nailed in place. The built-in animals get theirs from their own part
+   ellipses (head, cheeks, belly), with the ears, the eyes and the muzzle cut back out, so
+   only soft fur is ever displaced. A user's own photo gets whatever was painted with the
+   brush. The shader multiplies every sink and every pull by this weight, so the eyes, the
+   nose, the ear tips and the studio backdrop cannot move even a pixel while two hands pull
+   right beside them. */
+const MASK_N = 512;
+const MASKS = {};
+const MASKDATA = {};
+const CUSTOM = {
+  open:false, img:null, square:null, mask:null, maskCtx:null, view:null, viewCtx:null,
+  tint:null, tintCtx:null, painting:false, eraser:false, brush:0.058, last:null,
+  ready:false, name:'내 사진'
+};
+
+/* one soft ellipse of weight, added with 'lighter' into the black mask */
+function ellPaint(g, el, N, stops, mode){
+  g.save();
+  g.globalCompositeOperation = mode || 'lighter';
+  g.translate(el.c[0]*N, el.c[1]*N);
+  g.scale(Math.max(1e-4, el.r[0]*N), Math.max(1e-4, el.r[1]*N));
+  /* the gradient runs out to the farthest stop, so ramps wider than one radius keep their
+     slope instead of collapsing into a hard edge at r = 1 */
+  let rmax = 0;
+  for(let i=0;i<stops.length;i++) rmax = Math.max(rmax, stops[i][0]);
+  rmax = Math.max(1e-3, rmax);
+  const rg = g.createRadialGradient(0, 0, 0, 0, 0, rmax);
+  for(let i=0;i<stops.length;i++){
+    rg.addColorStop(Math.min(1, Math.max(0, stops[i][0] / rmax)), 'rgba(255,255,255,' + stops[i][1] + ')');
+  }
+  g.fillStyle = rg;
+  g.beginPath(); g.arc(0, 0, rmax, 0, TAU); g.fill();
+  g.restore();
+}
+
+/* signed distance (in photo-uv) from the rim of a part ellipse: negative inside */
+function ellS(u, v, el){
+  const dx = (u - el.c[0]) / Math.max(1e-5, el.r[0]);
+  const dy = (v - el.c[1]) / Math.max(1e-5, el.r[1]);
+  const d = Math.sqrt(dx*dx + dy*dy);
+  const rm = Math.sqrt(Math.max(1e-6, el.r[0]*el.r[1]));
+  return (d - 1) * rm;
+}
+function smoothUp(s, a, b){
+  if(s <= a) return 0;
+  if(s >= b) return 1;
+  const t = (s - a) / (b - a);
+  return t*t*(3 - 2*t);
+}
+function smoothDown(s, a, b){ return 1 - smoothUp(s, a, b); }
+/* The softness map is computed per pixel, analytically: a union of the soft parts, then
+   the ears, eyes and muzzle multiplied back out. Every rim is a ramp measured in photo-uv
+   (about 6 % of the photo width), not in feature radii, so small features get the same
+   gentle slope as large ones. That gentleness is what keeps the displacement map fold-free
+   at the edge of a cheek. */
+function buildSoftMask(id){
+  const p = petById(id);
+  if(!p || !p.body || id === 'custom') return null;
+  const N = MASK_N;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  const img = g.createImageData(N, N);
+  const d = img.data;
+  const B = p.body;
+  const soft = [{el:B.head}, {el:{c:B.belly.c, r:[B.belly.r[0]*0.94, B.belly.r[1]*0.88]}}];
+  for(let i=0;i<B.cheeks.length;i++) soft.push({el:B.cheeks[i]});
+  const cut = [];
+  for(let i=0;i<B.ears.length;i++) cut.push({el:B.ears[i], a:-0.010, b:0.070});
+  const pro = PROTECT[id] || [];
+  for(let i=0;i<pro.length;i++){
+    cut.push({el:{c:[pro[i][0], pro[i][1]], r:[pro[i][2], pro[i][3]]}, a:-0.006, b:0.078});
+  }
+  for(let y=0;y<N;y++){
+    const v = (y + 0.5) / N;
+    for(let x=0;x<N;x++){
+      const u = (x + 0.5) / N;
+      let w = 0;
+      for(let i=0;i<soft.length;i++){
+        const q = smoothDown(ellS(u, v, soft[i].el), -0.020, 0.078);
+        if(q > w) w = q;
+      }
+      if(w > 0){
+        for(let i=0;i<cut.length;i++){
+          w *= smoothUp(ellS(u, v, cut[i].el), cut[i].a, cut[i].b);
+          if(w <= 0.0005){ w = 0; break; }
+        }
+      }
+      const k = (y*N + x) * 4;
+      const o = Math.round(w * 255);
+      d[k] = o; d[k+1] = o; d[k+2] = o; d[k+3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+function maskCanvasFor(id){
+  if(id === 'custom') return CUSTOM.mask || null;
+  if(!MASKS[id]){
+    const c = buildSoftMask(id);
+    if(!c) return null;
+    MASKS[id] = c;
+  }
+  return MASKS[id];
+}
+
+/* a small read-back of the mask for JS-side tests and for hit tests */
+function maskDataFor(id){
+  if(MASKDATA[id]) return MASKDATA[id];
+  const c = maskCanvasFor(id);
+  if(!c) return null;
+  const n = 256;
+  const s = document.createElement('canvas');
+  s.width = s.height = n;
+  const g = s.getContext('2d', {willReadFrequently:true});
+  g.drawImage(c, 0, 0, n, n);
+  const im = g.getImageData(0, 0, n, n).data;
+  const d = new Uint8Array(n*n);
+  for(let i=0;i<n*n;i++) d[i] = im[i*4];
+  MASKDATA[id] = {n, d};
+  return MASKDATA[id];
+}
+/* bilinear read of the 256 x 256 mask, matching how the shader samples the texture */
+function maskAtUV(id, u, v){
+  const m = maskDataFor(id || Pet.id);
+  if(!m) return 1;
+  if(u < 0 || u > 1 || v < 0 || v > 1) return 0;
+  const f = m.n - 1;
+  const fx = u * f, fy = v * f;
+  const x0 = Math.min(m.n - 1, Math.floor(fx)), y0 = Math.min(m.n - 1, Math.floor(fy));
+  const x1 = Math.min(m.n - 1, x0 + 1), y1 = Math.min(m.n - 1, y0 + 1);
+  const tx = fx - x0, ty = fy - y0;
+  const a = m.d[y0*m.n + x0] / 255, b = m.d[y0*m.n + x1] / 255;
+  const c = m.d[y1*m.n + x0] / 255, d = m.d[y1*m.n + x1] / 255;
+  return (a*(1-tx) + b*tx)*(1-ty) + (c*(1-tx) + d*tx)*ty;
+}
+function maskCoverage(id){
+  const m = maskDataFor(id || 'custom');
+  if(!m) return 0;
+  let n = 0;
+  for(let i=0;i<m.d.length;i++) if(m.d[i] > 24) n++;
+  return n / m.d.length;
+}
+function invalidateMask(id){
+  delete MASKDATA[id];
+  if(id !== 'custom') delete MASKS[id];
+}
 
 /* ============================ touch state ============================ */
 const pointers = new Map();     // pointerId -> {x, y, t}
@@ -1758,8 +2105,8 @@ let pressGlow = 0;
 function makeContact(id){
   return {id, virtual:false, hand:'R', handSet:false, down:false,
     x:0, y:0, sx:0, sy:0, part:'head',
-    press:0, hold:0, act:0, intensity:0,
-    gx:0, gy:0, pullX:0, pullY:0, tgPX:0, tgPY:0,
+    press:0, hold:0, act:0, intensity:0, pressV:0,
+    gx:0, gy:0, pullX:0, pullY:0, pullVX:0, pullVY:0, tgPX:0, tgPY:0,
     lastMove:0, seen:0, flickAt:-9999};
 }
 function getContact(id){
@@ -1777,21 +2124,27 @@ function isDouble(){ return S.doubleUntil && Date.now() < S.doubleUntil; }
 /* press: quick, monotone sink under the finger; a slower monotone release when it
    lifts. No spring, no overshoot — the shade can only fade in and fade out. */
 function pressStep(c, dt){
-  /* press: a monotone sink toward the target while the finger is down, and a monotone
-     exponential drain when it lifts — exp(-dt*k), so the hollow can only fill in and then
-     empty out. There is no spring in this build, so there is nothing to overshoot. */
-  if(c.down){
-    const tgt = 1.0 + 0.10 * Math.min(1, c.hold);
-    c.press += (tgt - c.press) * (1 - Math.exp(-dt / 0.052));
-    if(c.press > 1.15) c.press = 1.15;
-  } else {
-    c.press *= Math.exp(-dt * 7.5);
-    if(c.press < 0.004) c.press = 0;
+  dt = clip(dt, 0.001, 0.05);
+  const cfg = DENT[c.part] || DENT.body;
+  const now = performance.now();
+
+  /* ---- the pad: a soft spring, so a tap settles with one tiny give ---- */
+  const pT = c.down ? 1.0 + 0.10 * Math.min(1, c.hold) : 0;
+  const pN = Math.max(1, Math.ceil(dt/0.008)), pH = dt/pN;
+  for(let i=0;i<pN;i++){
+    const wz = 24.0, zz = c.down ? 0.90 : 0.55;
+    const acc = (pT - c.press)*wz*wz - (c.pressV || 0)*2*zz*wz;
+    c.pressV = (c.pressV || 0) + acc*pH;
+    c.press += c.pressV*pH;
   }
+  if(c.press < 0){ c.press = 0; c.pressV = 0; }
+  if(c.press > 1.15){ c.press = 1.15; if(c.pressV > 0) c.pressV = 0; }
+  if(!c.down && c.press < 0.004 && Math.abs(c.pressV) < 0.02){ c.press = 0; c.pressV = 0; }
+
   c.act = ease(c.act, c.down ? 1 : 0, dt, c.down ? 0.06 : 0.22);
   if(!c.down && c.act < 0.004) c.act = 0;
   /* a finger resting still on the fur settles a little deeper, the way flesh does */
-  const still = performance.now() - (c.lastMove || 0) > 120;
+  const still = now - (c.lastMove || 0) > 120;
   if(c.down && still) c.hold = Math.min(1, c.hold + dt*1.4);
   else c.hold *= Math.pow(0.05, dt);
   c.intensity *= Math.pow(0.05, dt);
@@ -1805,31 +2158,57 @@ function pressStep(c, dt){
     c.tgDragX *= rel; c.tgDragY *= rel; c.tgDragS *= rel;
     if(c.dragS < 0.0005) c.dragS = 0;
   }
-  /* ---- the fur the finger has gripped -------------------------------------------------
-     While the hand is on it the pulled patch lags the finger by a few milliseconds and
-     follows; when the hand lets go it creeps home with one slow exponential — memory foam,
-     never a spring. The patch only ever moves toward its target, so it cannot overshoot. */
-  const cfg = DENT[c.part] || DENT.body;
+
+  /* ---- the fur held by the finger ------------------------------------------------
+     While the hand is on it the patch follows the grip through a NON-LINEAR give: it
+     stretches easily at first and turns taut near the part's limit, so a long pull feels
+     chewy instead of rubbery. A damped spring drives it, so a quick jerk leaves a small
+     living wobble under the finger.
+     When the hand lets go the same spring is under-damped: the fur swings back past its
+     rest shape (a soft inward puff), wobbles two or three times like mochi / jelly and
+     only then settles. The magnitude is hard-clamped to the part's fold-safe limit, so
+     the extra life can never fold the photo over itself. */
+  let tx = 0, ty = 0;
   if(c.down){
-    const kp = 1 - Math.exp(-dt / 0.075);
-    c.pullX += ((c.tgPX || 0) - c.pullX) * kp;
-    c.pullY += ((c.tgPY || 0) - c.pullY) * kp;
-  } else {
-    const f = Math.exp(-dt / 0.34);
-    c.pullX *= f; c.pullY *= f;
-    c.tgPX = 0; c.tgPY = 0;
-    if(Math.abs(c.pullX) + Math.abs(c.pullY) < 0.0016){ c.pullX = 0; c.pullY = 0; }
+    const gx = c.tgPX || 0, gy = c.tgPY || 0;
+    const d = Math.sqrt(gx*gx + gy*gy);
+    if(d > 1e-6){
+      const q = Math.min(1, d / cfg.pmax);
+      const give = (1 - Math.exp(-1.75*q)) / (1 - Math.exp(-1.75));  // soft first, taut at the end
+      const m = cfg.pmax * 0.80 * give;
+      tx = gx/d*m; ty = gy/d*m;
+    }
   }
-  const pm = Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY);
-  if(pm > cfg.pmax){ const k2 = cfg.pmax / pm; c.pullX *= k2; c.pullY *= k2; }
+  const wz2 = 12.6, zz2 = c.down ? 0.62 : 0.265;
+  const n2 = Math.max(1, Math.ceil(dt/0.005)), h2 = dt/n2;
+  const lim = cfg.pmax;
+  for(let i=0;i<n2;i++){
+    const ax = (tx - c.pullX)*wz2*wz2 - c.pullVX*2*zz2*wz2;
+    const ay = (ty - c.pullY)*wz2*wz2 - c.pullVY*2*zz2*wz2;
+    c.pullVX += ax*h2; c.pullVY += ay*h2;
+    c.pullX += c.pullVX*h2; c.pullY += c.pullVY*h2;
+    const m = Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY);
+    if(m > lim){
+      const k = lim/m;
+      c.pullX *= k; c.pullY *= k;
+      const nx = c.pullX/lim, ny = c.pullY/lim;
+      const vr = c.pullVX*nx + c.pullVY*ny;
+      if(vr > 0){ c.pullVX -= vr*nx; c.pullVY -= vr*ny; }
+    }
+  }
+  if(!c.down && Math.abs(c.pullX) + Math.abs(c.pullY) < 0.0005 &&
+     Math.abs(c.pullVX) + Math.abs(c.pullVY) < 0.006){
+    c.pullX = 0; c.pullY = 0; c.pullVX = 0; c.pullVY = 0;
+  }
   /* one soft ear flick when the ear is found (paints nothing on the photo) */
   c.flick = Math.exp(-6.0*(performance.now() - c.flickAt)/1000);
 }
 
-/* v9: the photograph itself never moves. The head no longer tilts, the chest no longer
-   breathes in and out, nothing is scaled and nothing rotates — so the background and the
+/* v10: the photograph itself never moves. The head does not tilt, the chest does not
+   breathe in and out, nothing is scaled and nothing rotates — so the background and the
    parts nobody is touching hold absolutely still while a fingertip is on the fur.
-   Everything the eye reads as "being touched" lives in the shader's displacement field. */
+   Everything the eye reads as "being touched" lives in the shader's masked displacement
+   field and the spring that drives it. */
 function leanStep(dt){ if(leanA !== 0 || leanX !== 0 || leanY !== 0){ leanA = 0; leanX = 0; leanY = 0; } }
 function breathStep(dt){ if(brX !== 0 || brY !== 0){ brX = 0; brY = 0; } }
 
@@ -2027,7 +2406,7 @@ function syncContacts(){
          of the stroke, so one hand pulling a cheek opens both cheeks together */
       if(c.press > 0.05){
         const vc = DENT[v.part] || DENT.body;
-        let vx = -c.pullX * 0.62, vy = c.pullY * 0.40;
+        let vx = -c.pullX * 0.70, vy = c.pullY * 0.40;
         const vm = Math.sqrt(vx*vx + vy*vy);
         if(vm > vc.pmax){ const k = vc.pmax / vm; vx *= k; vy *= k; }
         v.tgPX = vx; v.tgPY = vy;
@@ -2082,6 +2461,7 @@ function strokeContact(c, dx, dy, speed, ms){
   const part = partAt(c.x, c.y);
   if(part !== c.part){
     c.part = part;
+    c.gx = c.x; c.gy = c.y;     // a new part gets a fresh grip anchor
     if(part === 'ear') c.flickAt = now;
     const pl = partLinesOf(part);
     if(pl && Math.random() < 0.6) say(pick(pl), 2400);
@@ -2163,7 +2543,9 @@ function dropPointer(key){
   if(c){
     c.down = false;
     if(Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY) > 0.015 && !c.virtual){
-      Snd.releaseSquish(Math.min(1, Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY) * 7));
+      const pm = Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY);
+      Snd.releaseSquish(Math.min(1, pm * 7));
+      Snd.boing(Math.min(1, pm * 6));
     }
     if(c.press > 0.30 && !c.virtual){
       Snd.settle();
@@ -2732,9 +3114,12 @@ function applyStageBg(p){
 }
 let shownPet = null;
 function selectPet(id, quiet){
+  if(id === 'custom'){ openCustomTab(); return; }
+  if(CUSTOM.open) closeEditor();
   if(shownPet === id) return;
   S.cur = id;
   shownPet = id;
+  layoutStage();
   const p = petById(id);
   petLabel.textContent = p.name;
   happyMix = 0; happyTarget = 0; mixPos = 0;
@@ -2743,6 +3128,7 @@ function selectPet(id, quiet){
   bindPet(id);
   applyStageBg(p);
   renderMeters();
+  showPhotoBtn(false);
   combo = 0; comboEl.classList.remove('show');
   if(!quiet){ say(p.intro, 2800); Snd.init(); }
   save();
@@ -2899,6 +3285,269 @@ $('hapticBtn').addEventListener('click', e=>{
   toast(Hap.on ? '손끝 진동 켜짐' : '손끝 진동 꺼짐');
 });
 
+/* ============================ v10 · '내 사진' 모찌 모드 ============================ */
+/* 사진 선택 → 말랑하게 만들 부위 브러시 칠하기 → 놀기, 전부 브라우저 안에서만.
+   파일은 어디에도 올라가지 않는다: FileReader / object URL 로 메모리에만 읽고,
+   결과는 같은 탭이 닫힐 때 함께 사라진다. */
+
+const photoEd = $('photoEd'), peDrop = $('peDrop'), peWork = $('peWork'), peBox = $('peBox');
+const pePhoto = $('pePhoto'), pePaint = $('pePaint'), peFile = $('peFile'), peSize = $('peSize');
+const peEraserBtn = $('peEraser'), peAll = $('peAll'), peReset = $('peReset');
+const peOther = $('peOther'), pePlay = $('pePlay'), photoBtn = $('photoBtn');
+
+function peLayout(){
+  const r = stage.getBoundingClientRect();
+  const size = Math.max(180, Math.min(r.width - 26, r.height - 168));
+  peBox.style.width = size + 'px';
+  peBox.style.height = size + 'px';
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  pePaint.width = Math.round(size * dpr);
+  pePaint.height = Math.round(size * dpr);
+  CUSTOM.view = pePaint;
+  CUSTOM.viewCtx = pePaint.getContext('2d');
+  peRender();
+}
+
+function peUv(e){
+  const r = pePaint.getBoundingClientRect();
+  return {u: clip((e.clientX - r.left) / r.width, 0, 1),
+          v: clip((e.clientY - r.top) / r.height, 0, 1)};
+}
+
+function peMaskStroke(a, b){
+  if(!CUSTOM.maskCtx) return;
+  const m = CUSTOM.maskCtx, N = MASK_N;
+  const r = CUSTOM.brush * N;
+  m.save();
+  m.globalCompositeOperation = CUSTOM.eraser ? 'destination-out' : 'lighter';
+  m.lineCap = 'round'; m.lineJoin = 'round';
+  m.strokeStyle = 'rgba(255,255,255,0.30)';
+  m.lineWidth = r * 1.15;
+  m.beginPath();
+  m.moveTo(a.u*N, a.v*N);
+  m.lineTo(b.u*N, b.v*N);
+  m.stroke();
+  /* a long, soft feathered brush: the /edge/ of the painted area is where the mochi
+     gives way to the photo, so it has to fade out slowly or the pull shows a hard rim */
+  const rg = m.createRadialGradient(b.u*N, b.v*N, 0, b.u*N, b.v*N, r);
+  rg.addColorStop(0, 'rgba(255,255,255,0.75)');
+  rg.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+  rg.addColorStop(1, 'rgba(255,255,255,0)');
+  m.fillStyle = rg;
+  m.beginPath(); m.arc(b.u*N, b.v*N, r, 0, TAU); m.fill();
+  m.restore();
+  delete MASKDATA.custom;
+  peRender();
+  if(Hap.ok()) Hap.graze(2);
+}
+
+function peRender(){
+  const g = CUSTOM.viewCtx;
+  if(!g) return;
+  const w = pePaint.width, h = pePaint.height;
+  g.clearRect(0, 0, w, h);
+  if(!CUSTOM.mask) return;
+  if(!CUSTOM.tint){
+    CUSTOM.tint = document.createElement('canvas');
+    CUSTOM.tint.width = CUSTOM.tint.height = MASK_N;
+    CUSTOM.tintCtx = CUSTOM.tint.getContext('2d');
+  }
+  const t = CUSTOM.tintCtx;
+  t.globalCompositeOperation = 'source-over';
+  t.clearRect(0, 0, MASK_N, MASK_N);
+  t.drawImage(CUSTOM.mask, 0, 0);
+  t.globalCompositeOperation = 'source-in';
+  t.fillStyle = '#FF6E9C';
+  t.fillRect(0, 0, MASK_N, MASK_N);
+  g.globalAlpha = 0.52;
+  g.drawImage(CUSTOM.tint, 0, 0, w, h);
+  g.globalAlpha = 1;
+}
+
+function loadCustomFile(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type || '')){ toast('사진 파일만 넣어 주세요'); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = ()=>{
+    URL.revokeObjectURL(url);
+    CUSTOM.img = img;
+    CUSTOM.square = customSquare(img);
+    if(!CUSTOM.mask){
+      const c = document.createElement('canvas');
+      c.width = c.height = MASK_N;
+      CUSTOM.mask = c;
+      CUSTOM.maskCtx = c.getContext('2d');
+    }
+    CUSTOM.maskCtx.globalCompositeOperation = 'source-over';
+    CUSTOM.maskCtx.clearRect(0, 0, MASK_N, MASK_N);
+    delete MASKDATA.custom;
+    peDrop.style.display = 'none';
+    peWork.style.display = 'flex';
+    peBox.style.display = 'block';
+    pePhoto.src = CUSTOM.square.toDataURL('image/png');
+    peLayout();
+    toast('말랑하게 만들 볼·턱·배를 칠해 보세요');
+  };
+  img.onerror = ()=>{ URL.revokeObjectURL(url); toast('사진을 읽지 못했어요'); };
+  img.src = url;
+}
+
+/* 사진은 정사각 캔버스에 잘리지 않게 담는다 — 원본 비율 그대로, 남는 곳은 투명 */
+function customSquare(img){
+  const N = 1024;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const k = Math.min((N*0.985)/iw, (N*0.985)/ih);
+  const w = Math.max(1, iw*k), h = Math.max(1, ih*k);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (N-w)/2, (N-h)/2, w, h);
+  c.complete = true; c.naturalWidth = N; c.naturalHeight = N;
+  return c;
+}
+
+function openEditor(){
+  CUSTOM.open = true;
+  photoEd.classList.add('show');
+  peWork.style.display = CUSTOM.square ? 'flex' : 'none';
+  peDrop.style.display = CUSTOM.square ? 'none' : 'flex';
+  peBox.style.display = CUSTOM.square ? 'block' : 'none';
+  if(CUSTOM.square) peLayout();
+  hintEl.classList.add('hide');
+}
+function closeEditor(){
+  CUSTOM.open = false;
+  CUSTOM.painting = false;
+  photoEd.classList.remove('show');
+}
+function showPhotoBtn(on){
+  photoBtn.classList.toggle('show', !!on);
+}
+
+function openCustomTab(){
+  S.cur = 'custom';
+  shownPet = 'custom';
+  layoutStage();
+  petLabel.textContent = CUSTOM.name;
+  applyStageBg(petById('custom'));
+  renderMeters();
+  [...tabsEl.children].forEach(b=> b.classList.toggle('on', b.dataset.id === 'custom'));
+  showPhotoBtn(false);
+  if(!CUSTOM.square){ openEditor(); return; }
+  ensureCustomPlay();
+}
+
+function ensureCustomPlay(){
+  closeEditor();
+  PetImgs.custom = {b: CUSTOM.square, h: null};
+  delete MASKDATA.custom;
+  GL.invalidate('custom');
+  bindPet('custom');
+  GL.bind('custom');
+  showPhotoBtn(true);
+  renderMeters();
+}
+
+function playCustom(){
+  if(!CUSTOM.square){ toast('먼저 사진을 골라 주세요'); return; }
+  const cov = maskCoverage('custom');
+  if(cov < 0.004){ toast('말랑하게 만들 부위를 브러시로 칠해 주세요'); Snd.pop(); return; }
+  CUSTOM.ready = true;
+  ensureCustomPlay();
+  S.cur = 'custom'; shownPet = 'custom';
+  petLabel.textContent = CUSTOM.name;
+  say('칠한 곳을 꼬집어 쭈욱 당겨 보세요', 3200);
+  Snd.init(); Snd.chime();
+  hintEl.classList.add('hide');
+}
+
+/* ---- editor events ---- */
+pePaint.addEventListener('pointerdown', e=>{
+  e.preventDefault(); e.stopPropagation();
+  if(!CUSTOM.maskCtx) return;
+  CUSTOM.painting = true; CUSTOM.last = peUv(e);
+  try{ pePaint.setPointerCapture(e.pointerId); }catch(err){}
+  peMaskStroke(CUSTOM.last, CUSTOM.last);
+});
+pePaint.addEventListener('pointermove', e=>{
+  if(!CUSTOM.painting) return;
+  e.preventDefault(); e.stopPropagation();
+  const q = peUv(e);
+  peMaskStroke(CUSTOM.last || q, q);
+  CUSTOM.last = q;
+});
+function peEnd(e){ CUSTOM.painting = false; CUSTOM.last = null; }
+pePaint.addEventListener('pointerup', peEnd);
+pePaint.addEventListener('pointercancel', peEnd);
+pePaint.addEventListener('pointerdown', e=>e.stopPropagation());   /* never reaches the stage */
+pePaint.addEventListener('pointermove', e=>{ if(CUSTOM.painting) e.stopPropagation(); });
+photoEd.addEventListener('pointerdown', e=>{ if(e.target === photoEd) e.stopPropagation(); });
+
+peSize.addEventListener('input', ()=>{ CUSTOM.brush = 0.018 + (Number(peSize.value)/100)*0.075; peSizeOut(); });
+function peSizeOut(){
+  const d = $('peSizeVal');
+  if(d) d.textContent = Math.round(0.018*100 + (Number(peSize.value)/100)*7.5) + '';
+}
+peEraserBtn.addEventListener('click', ()=>{
+  CUSTOM.eraser = !CUSTOM.eraser;
+  peEraserBtn.classList.toggle('on', CUSTOM.eraser);
+  toast(CUSTOM.eraser ? '지우개 · 칠한 부위를 지워요' : '브러시 · 칠하면 말랑해져요');
+});
+peAll.addEventListener('click', ()=>{
+  if(!CUSTOM.maskCtx) return;
+  CUSTOM.maskCtx.save();
+  CUSTOM.maskCtx.globalCompositeOperation = 'source-over';
+  CUSTOM.maskCtx.fillStyle = '#fff';
+  CUSTOM.maskCtx.fillRect(0, 0, MASK_N, MASK_N);
+  CUSTOM.maskCtx.restore();
+  delete MASKDATA.custom;
+  peRender();
+  toast('사진 전체를 말랑하게 · 눈·코는 직접 지워 주세요');
+});
+peReset.addEventListener('click', ()=>{
+  if(!CUSTOM.maskCtx) return;
+  CUSTOM.maskCtx.save();
+  CUSTOM.maskCtx.globalCompositeOperation = 'source-over';
+  CUSTOM.maskCtx.clearRect(0, 0, MASK_N, MASK_N);
+  CUSTOM.maskCtx.restore();
+  delete MASKDATA.custom;
+  peRender();
+  toast('브러시를 다시 칠해 주세요');
+});
+peOther.addEventListener('click', ()=> peFile.click());
+pePlay.addEventListener('click', playCustom);
+photoBtn.addEventListener('click', (e)=>{ e.stopPropagation(); openEditor(); });
+$('pePick').addEventListener('click', ()=> peFile.click());
+$('peClose').addEventListener('click', ()=>{
+  closeEditor();
+  if(!CUSTOM.ready) selectPet(S.cur === 'custom' ? 'cat' : S.cur);
+  else showPhotoBtn(true);
+});
+peFile.addEventListener('change', ()=>{ const f = peFile.files && peFile.files[0]; peFile.value = ''; loadCustomFile(f); });
+
+/* drag & drop and paste — still local only */
+photoEd.addEventListener('dragover', e=>{ e.preventDefault(); photoEd.classList.add('drag'); });
+photoEd.addEventListener('dragleave', ()=> photoEd.classList.remove('drag'));
+photoEd.addEventListener('drop', e=>{
+  e.preventDefault(); photoEd.classList.remove('drag');
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  loadCustomFile(f);
+});
+window.addEventListener('paste', e=>{
+  if(!CUSTOM.open) return;
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  for(let i=0;i<items.length;i++){
+    if(items[i].type && items[i].type.indexOf('image/') === 0){
+      loadCustomFile(items[i].getAsFile());
+      e.preventDefault();
+      break;
+    }
+  }
+});
+window.addEventListener('resize', ()=>{ if(CUSTOM.open && CUSTOM.square) peLayout(); });
+
 /* ============================ boot ============================ */
 function boot(){
   buildTabs();
@@ -2934,8 +3583,11 @@ window.__petgame = {
     let press = 0, hold = 0;
     for(const c of cstore.values()){ if(c.press > press) press = c.press; if(c.hold > hold) hold = c.hold; }
     return {
-      renderer: 'webgl-squish-v9',
+      renderer: 'webgl-mochi-v10',
+      version: 'v10',
       warp: true, mesh: null, webgl: !!(GL.st.ok), glErr: GL.st.err || '',
+      maskOn: !!(GL.st.tex[Pet.id] && GL.st.tex[Pet.id].mask),
+      maskCover: +(maskCoverage(Pet.id) * 100).toFixed(1),
       dents: dentList().map(d=>({part:d.part, u:+d.u.toFixed(4), v:+d.v.toFixed(4),
         R:d.R, press:+d.press.toFixed(3), drag:+(d.drag||0).toFixed(4),
         pull: [+(d.pullX||0).toFixed(4), +(d.pullY||0).toFixed(4)], Rp:d.Rp,
@@ -3010,6 +3662,53 @@ window.__petgame = {
     return {x, y};
   },
   lean: ()=>({deg:+(leanA*57.29578).toFixed(3), x:+leanX.toFixed(2), y:+leanY.toFixed(2)}),
+  version: 'v10',
+  /* test-only: advance the springs by a fixed dt without waiting for animation frames */
+  stepSpring(dt, n){
+    dt = dt || 1/60; n = n || 1;
+    const out = [];
+    for(let i=0;i<n;i++){
+      for(const c of cstore.values()) pressStep(c, dt);
+      let q = null;
+      for(const c of cstore.values()){ if(!c.virtual){ q = c; break; } }
+      if(!q) for(const c of cstore.values()){ q = c; break; }
+      out.push(q ? [+q.pullX.toFixed(5), +q.pullY.toFixed(5), +q.press.toFixed(4)] : [0,0,0]);
+    }
+    return out;
+  },
+  maskAt: (u, v)=> maskAtUV(Pet.id, u, v),
+  maskPng(id){ const c = maskCanvasFor(id || Pet.id); return c ? c.toDataURL('image/png') : null; },
+  maskCover: (id)=> maskCoverage(id || Pet.id),
+  custom: {
+    has(){ return !!CUSTOM.square; },
+    open(){ openEditor(); },
+    paint(u0, v0, u1, v1, n){
+      n = n || 12;
+      const a = {u:u0, v:v0};
+      peMaskStroke(a, a);
+      let last = a;
+      for(let i=1;i<=n;i++){
+        const q = {u:u0 + (u1-u0)*i/n, v:v0 + (v1-v0)*i/n};
+        peMaskStroke(last, q);
+        last = q;
+      }
+      CUSTOM.last = null;
+      return maskCoverage('custom');
+    },
+    fill(all){
+      if(!CUSTOM.maskCtx) return 0;
+      const g = CUSTOM.maskCtx, N = MASK_N;
+      g.save(); g.globalCompositeOperation = 'source-over';
+      if(all){ g.fillStyle = '#fff'; g.fillRect(0,0,N,N); } else { g.clearRect(0,0,N,N); }
+      g.restore();
+      delete MASKDATA.custom; peRender(); return maskCoverage('custom');
+    },
+    brush(r){ CUSTOM.brush = r; },
+    play(){ playCustom(); return {ready: CUSTOM.ready, id: Pet.id}; },
+    tab(){ selectPet('custom'); },
+    state(){ return {open:CUSTOM.open, ready:CUSTOM.ready, has:!!CUSTOM.square,
+      cover:+(maskCoverage('custom')*100).toFixed(1), eraser:CUSTOM.eraser, brush:CUSTOM.brush}; }
+  },
   dent: ()=> dentList(),
   dispAt: (u, v)=> GL.dispAt(u, v),
   pullAt: (u, v)=> GL.pullOffAt(u, v, dentList()),
@@ -3030,7 +3729,8 @@ window.__petgame = {
   drain(){
     for(const c of cstore.values()){ c.press = 0; c.act = 0; c.hold = 0;
       c.dragS = 0; c.tgDragS = 0; c.tgDragX = 0; c.tgDragY = 0;
-      c.pullX = 0; c.pullY = 0; c.tgPX = 0; c.tgPY = 0; c.lastPullS = 0; }
+      c.pullX = 0; c.pullY = 0; c.pullVX = 0; c.pullVY = 0; c.tgPX = 0; c.tgPY = 0;
+      c.pressV = 0; c.lastPullS = 0; }
     cstore.clear(); contacts = []; pointers.clear();
     return true;
   },

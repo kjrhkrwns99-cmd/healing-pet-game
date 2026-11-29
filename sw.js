@@ -8,7 +8,7 @@
    ========================================================================== */
 'use strict';
 
-const CACHE_VERSION = 'v1.0.1';
+const CACHE_VERSION = 'v1.0.2';
 const CACHE_NAME = 'healing-pet-' + CACHE_VERSION;
 
 /* 오프라인 첫 실행에 꼭 필요한 파일들 (없는 파일이 하나 있어도 설치는 계속) */
