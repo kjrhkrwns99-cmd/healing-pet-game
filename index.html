@@ -1275,7 +1275,7 @@ const GL = (function(){
     'uniform vec3  uAO;',          // per-channel darkening at the deepest point
     'uniform vec3  uRim;',         // inner shadow on the side the light enters
     'const vec3  GLOWCOL= vec3(0.038, 0.037, 0.035);',  // faint bounce on the far wall
-    'const float CONV   = 0.016;',  // radial squeeze, in photo-uv units (shallow, wide)
+    'const float CONV   = 0.024;',  // radial squeeze, in photo-uv units (shallow, wide)
     'const float DRAGK  = 0.45;',   // fur combed along the stroke
     'uniform float uContrast;',    // how much fur grain survives inside the hollow
     'const float WOBBLE = 0.025;',  // rim wobble; it only ever shrinks R, so R stays the bound
@@ -1324,7 +1324,7 @@ const GL = (function(){
     '        float t = max(1.0 - dn*dn, 1e-6);',
     '        float h = pow(t, EXP);',
     '        float bowl = mix(smoothstep(1.0, 0.0, dn), h, CORE);',
-    '        pressOff += dir * (CONV * dn * bowl * p);',
+    '        pressOff -= dir * (CONV * dn * bowl * p);',
     '        pressOff -= uDrag[i].xy * (bowl * p * DRAGK);',
     '        dark += uAO * (bowl * p);',
     '        float dirw = dot(dir, LIGHT2);',
@@ -1620,8 +1620,8 @@ const GL = (function(){
           const t = Math.max(1 - dn*dn, 1e-6), h = Math.pow(t, 1.5);
           const bowl = smoothstepJs(1, 0, dn) * (1 - 0.40) + h * 0.40;
           const ux2 = rr > 1e-6 ? dx/rr : 0, uy2 = rr > 1e-6 ? dy/rr : 0;
-          px += (ux2 * (0.016 * dn * bowl * p) - (D.dragX || 0) * bowl * p * 0.45) * mw;
-          py += (uy2 * (0.016 * dn * bowl * p) - (D.dragY || 0) * bowl * p * 0.45) * mw;
+          px += (-ux2 * (0.024 * dn * bowl * p) - (D.dragX || 0) * bowl * p * 0.45) * mw;
+          py += (-uy2 * (0.024 * dn * bowl * p) - (D.dragY || 0) * bowl * p * 0.45) * mw;
           dep += bowl * p;
         }
       }
@@ -2130,16 +2130,16 @@ function pressStep(c, dt){
   const now = performance.now();
 
   /* ---- the pad: a soft spring, so a tap settles with one tiny give ---- */
-  const pT = c.down ? 1.0 + 0.10 * Math.min(1, c.hold) : 0;
+  const pT = c.down ? 1.0 + 0.22 * Math.min(1, c.hold) : 0;
   const pN = Math.max(1, Math.ceil(dt/0.008)), pH = dt/pN;
   for(let i=0;i<pN;i++){
-    const wz = 24.0, zz = c.down ? 0.90 : 0.55;
+    const wz = 24.0, zz = c.down ? 0.95 : 0.97;
     const acc = (pT - c.press)*wz*wz - (c.pressV || 0)*2*zz*wz;
     c.pressV = (c.pressV || 0) + acc*pH;
     c.press += c.pressV*pH;
   }
   if(c.press < 0){ c.press = 0; c.pressV = 0; }
-  if(c.press > 1.15){ c.press = 1.15; if(c.pressV > 0) c.pressV = 0; }
+  if(c.press > 1.28){ c.press = 1.28; if(c.pressV > 0) c.pressV = 0; }
   if(!c.down && c.press < 0.004 && Math.abs(c.pressV) < 0.02){ c.press = 0; c.pressV = 0; }
 
   c.act = ease(c.act, c.down ? 1 : 0, dt, c.down ? 0.06 : 0.22);
@@ -2180,7 +2180,7 @@ function pressStep(c, dt){
       tx = gx/d*m; ty = gy/d*m;
     }
   }
-  const wz2 = 12.6, zz2 = c.down ? 0.62 : 0.265;
+  const wz2 = 13.0, zz2 = c.down ? 0.92 : 0.95;
   const n2 = Math.max(1, Math.ceil(dt/0.005)), h2 = dt/n2;
   const lim = cfg.pmax;
   for(let i=0;i<n2;i++){
