@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="힐링펫">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-<link rel="shortcut icon" href="./icons/favicon.ico">
-<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=2">
+<link rel="shortcut icon" href="./icons/favicon.ico?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2">
 
 <!-- Open Graph (카카오톡·페이스북 미리보기) / Twitter
      배포 주소: https://kjrhkrwns99-cmd.github.io/healing-pet-game/ (GitHub Pages, 2026-11-29) -->
@@ -73,7 +73,7 @@
   .brand b{font-size:18px; letter-spacing:-0.4px;}
   .brand b span{color:var(--pink-deep);}
   .brand i{font-style:normal; font-size:10.5px; color:var(--ink-soft); letter-spacing:.2px; margin-top:3px;}
-  .hud{display:flex; align-items:center; gap:6px;}
+  .hud{display:flex; align-items:center; gap:5px;}
   .coin{
     display:flex; align-items:center; gap:5px; padding:7px 12px 7px 9px; border-radius:999px;
     background:#FFF; box-shadow:var(--shadow); font-size:13.5px; font-weight:700;
@@ -299,10 +299,15 @@
   }
   .infocard .ilink span{font-size:10.5px; color:#A08A79; font-weight:700;}
   .infocard .ifoot{font-size:9.5px; color:#C3B3A4; text-align:center; margin:11px 0 0; font-weight:700;}
-  @media (max-width:380px){
+  @media (max-width:430px){
     .iconbtn{width:32px; height:32px; font-size:14px;}
+    .hud{gap:4px;}
+  }
+  @media (max-width:380px){
+    .iconbtn{width:30px; height:30px; font-size:13px;}
     .brand b{font-size:16.5px;}
-    .coin{padding:6px 10px 6px 8px; font-size:12.5px;}
+    .brand i{font-size:9.5px;}
+    .coin{padding:6px 9px 6px 8px; font-size:12px;}
   }
 
   /* ---------- '내 사진' tab ---------- */
@@ -357,6 +362,58 @@
     box-shadow:0 6px 16px rgba(176,136,104,.15); cursor:pointer;
   }
   #photoBtn.show{display:flex;}
+  /* ---------- 🏆 랭킹 ---------- */
+  .rankcard{
+    width:100%; max-width:348px; background:#FFF; border-radius:22px; padding:14px 14px 12px;
+    box-shadow:0 24px 60px rgba(80,50,30,.28); border:1px solid #FFEFDD; color:var(--ink);
+    display:flex; flex-direction:column; max-height:min(86vh, 640px);
+    transform:translateY(10px) scale(.98); transition:.25s;
+  }
+  .modal.show .rankcard{transform:none;}
+  .rankcard .rhead{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .rankcard .rhead b{font-size:15px; letter-spacing:-.3px;}
+  .rankcard .rclose{
+    border:none; background:#FBEEDD; color:#A08A79; width:28px; height:28px; border-radius:50%;
+    font-size:13px; cursor:pointer; font-family:inherit; line-height:1; flex:0 0 auto;
+  }
+  .rtabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:11px 0 9px;}
+  .rtab{
+    border:1.5px solid transparent; border-radius:14px; padding:9px 6px; font-family:inherit;
+    font-size:11.5px; font-weight:800; color:var(--ink-soft); background:#FDF3E7; cursor:pointer;
+  }
+  .rtab.on{background:linear-gradient(135deg,#FFE3D0,#FFD6E2); border-color:#FFC9B2; color:#D9647F;}
+  .rlist{
+    flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; min-height:132px;
+    border-radius:14px; background:#FFFCF7; border:1px solid #FBEDDD; padding:4px;
+  }
+  .rrow{display:flex; align-items:center; gap:8px; padding:8px 9px; border-radius:11px; font-size:12px; font-weight:700;}
+  .rrow + .rrow{margin-top:2px;}
+  .rrow.me{background:linear-gradient(135deg,#FFF2D9,#FFE7EE);}
+  .rrow.top1 .rs{color:#E0982A;}
+  .rrow .rn{width:24px; text-align:center; font-weight:900; color:#B99A82; font-variant-numeric:tabular-nums; flex:0 0 auto;}
+  .rrow .rnm{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#6B5344;}
+  .rrow .rs{font-variant-numeric:tabular-nums; color:#D9647F; font-weight:900; flex:0 0 auto;}
+  .rsep{text-align:center; font-size:10px; color:#C3B3A4; font-weight:800; padding:2px 0;}
+  .rempty, .rerr{padding:26px 12px; text-align:center; font-size:11.5px; font-weight:700; color:#A08A79; line-height:1.65;}
+  .rme{
+    margin-top:8px; padding:9px 11px; border-radius:13px; display:flex; align-items:center; gap:8px;
+    background:linear-gradient(135deg,#FFF2D9,#FFE7EE); font-size:11.5px; font-weight:800; color:#8C7361;
+  }
+  .rme .rme-lb{color:#B99A82; font-weight:800;}
+  .rme b{margin-left:auto; color:#D9647F; font-variant-numeric:tabular-nums;}
+  .rnick{margin-top:10px; display:flex; flex-direction:column; gap:6px;}
+  .rnick label{font-size:10.5px; font-weight:800; color:#8C7361;}
+  .rnickrow{display:flex; gap:6px;}
+  .rnickrow input{
+    flex:1 1 auto; min-width:0; border:1.5px solid #FFE0CC; border-radius:12px; padding:9px 11px;
+    font-family:inherit; font-size:12px; font-weight:700; color:var(--ink); background:#FFFCF7;
+  }
+  .rnickrow input:focus{outline:none; border-color:#FFC0A8;}
+  .rnickrow button{
+    border:none; border-radius:12px; padding:9px 15px; font-family:inherit; font-size:11.5px; font-weight:900;
+    color:#fff; background:linear-gradient(135deg,#FFB08A,#F27795); box-shadow:0 8px 18px rgba(240,150,160,.3); cursor:pointer;
+  }
+  .rnote{font-size:9.5px; color:#B9A493; font-weight:700; line-height:1.55; margin:0;}
 </style>
 </head>
 <body>
@@ -370,6 +427,7 @@
       <div class="coin"><em>🪙</em><b id="coinNum">0</b></div>
       <button class="iconbtn" id="hapticBtn" aria-label="진동">📳</button>
       <button class="iconbtn" id="soundBtn" aria-label="소리">🔊</button>
+      <button class="iconbtn" id="rankBtn" aria-label="랭킹" title="랭킹">🏆</button>
       <button class="iconbtn" id="infoBtn" aria-label="정보 및 개인정보처리방침" title="정보">ⓘ</button>
     </div>
   </header>
@@ -455,11 +513,31 @@
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.0.2 · v10 모찌볼 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.0.4 · v10 모찌볼 · 🏆 랭킹 · 웹앱(PWA) · 오프라인 플레이 지원</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
-      애정도·코인·설정은 이 기기 안에만 저장되고 서버로 보내지 않아요.</p>
+      애정도·코인·설정은 이 기기 안에만 저장돼요. 🏆 랭킹에 참여하면 닉네임과 하트 점수만 서버로 전송돼요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
     <p class="ifoot">© 2026 몽글몽글 힐링 펫</p>
+  </div>
+</div>
+
+<div class="modal" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+  <div class="rankcard">
+    <div class="rhead"><b id="rankTitle">🏆 랭킹</b><button class="rclose" id="rankClose" aria-label="닫기">✕</button></div>
+    <div class="rtabs" role="tablist">
+      <button class="rtab on" id="rankTabDaily" role="tab" aria-selected="true">🔥 오늘의 랭킹</button>
+      <button class="rtab" id="rankTabAll" role="tab" aria-selected="false">👑 전체 랭킹</button>
+    </div>
+    <div class="rlist" id="rankList" aria-live="polite"><div class="rempty">랭킹을 불러오는 중…</div></div>
+    <div class="rme" id="rankMe"><span class="rme-lb">내 순위</span><b>—</b></div>
+    <div class="rnick">
+      <label for="rankNick">닉네임 (1~12자)</label>
+      <div class="rnickrow">
+        <input id="rankNick" maxlength="12" placeholder="닉네임 입력" autocomplete="off" enterkeyhint="done">
+        <button id="rankNickSave">저장</button>
+      </div>
+      <p class="rnote">닉네임과 하트 점수만 랭킹 서버(Firebase)로 전송돼요. 사진·애정도·결제 정보는 전송되지 않아요.</p>
+    </div>
   </div>
 </div>
 
@@ -3831,6 +3909,305 @@ window.__petgame = {
 };
 
 
+/* ============================================================================
+   🏆 랭킹 — Firebase Realtime Database 연동 (v1.0.4)
+     · 점수 = 이 기기에서 쌓은 '모은 하트' 누적 합계 (다섯 마리 전부)
+     · 매크로·오토클릭 걸러내기: 토큰 버킷으로 초당 하트 적립률을 제한하고,
+       한도를 넘는 하트는 게임에는 남지만 랭킹 점수에는 넣지 않는다
+     · 4초 간격으로 묶어서 전송하고, 랭킹 창이 열려 있는 동안에만 10초마다 목록 갱신
+   ========================================================================== */
+const Rank = (function () {
+  'use strict';
+
+  const DB = 'https://healing-pet-ranking-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const K_UID = 'monggle_rank_uid';
+  const K_STATE = 'monggle_rank_v1';
+  const TICK_MS = 1500;      /* 하트 변화 감지 */
+  const SYNC_MS = 4000;      /* 점수 묶어 보내기 (3~5초) */
+  const POLL_MS = 10000;     /* 랭킹 창이 열려 있을 때 목록 갱신 */
+  const NICK_MAX = 12;
+  const RATE_PER_SEC = 30;   /* 초당 인정 하트 — 두 손으로 계속 문지르는 정도보다 넉넉하게 */
+  const BURST = 300;         /* 순간적으로 몰아칠 때 허용하는 여유분 */
+
+  const $id = (id) => document.getElementById(id);
+  const pad = (n) => (n < 10 ? '0' + n : '' + n);
+  const todayKey = () => {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  };
+  const isInt = (v) => typeof v === 'number' && isFinite(v);
+
+  /* ---------- 이 기기 고유 uid ---------- */
+  function newUid() {
+    const a = new Uint8Array(9);
+    try { (window.crypto || window.msCrypto).getRandomValues(a); }
+    catch (e) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+    let s = '';
+    for (let i = 0; i < a.length; i++) s += pad(a[i].toString(36));
+    return Array.from(s).slice(0, 14).join('');
+  }
+  let uid = '';
+  try { uid = localStorage.getItem(K_UID) || ''; } catch (e) {}
+  if (!/^[a-z0-9]{8,24}$/.test(uid)) {
+    uid = newUid();
+    try { localStorage.setItem(K_UID, uid); } catch (e) {}
+  }
+
+  /* ---------- 점수 ---------- */
+  function totalHearts() {
+    let n = 0;
+    PETS.forEach(function (p) {
+      const q = S.pets[p.id];
+      if (q && isInt(q.hearts)) n += q.hearts;
+    });
+    return n;
+  }
+
+  function readState() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(K_STATE) || 'null'); } catch (e) {}
+    if (!s || typeof s !== 'object') s = {};
+    const base = totalHearts();
+    if (!isInt(s.score)) s.score = base;        /* 처음 켠 날: 지금까지 모은 하트를 그대로 인정 */
+    if (!isInt(s.last)) s.last = base;
+    if (!isInt(s.dayScore)) s.dayScore = 0;
+    if (typeof s.nick !== 'string') s.nick = '';
+    if (s.day !== todayKey()) { s.day = todayKey(); s.dayScore = 0; }
+    return s;
+  }
+  const state = readState();
+  function saveState() { try { localStorage.setItem(K_STATE, JSON.stringify(state)); } catch (e) {} }
+
+  /* ---------- 초당 적립 제한 (토큰 버킷) ---------- */
+  let tokens = BURST, tokenAt = Date.now();
+  function takeTokens(n) {
+    const t = Date.now();
+    tokens = Math.min(BURST, tokens + ((t - tokenAt) / 1000) * RATE_PER_SEC);
+    tokenAt = t;
+    const ok = Math.max(0, Math.min(n, Math.floor(tokens)));
+    tokens -= ok;
+    return ok;
+  }
+
+  let dirty = false, unsaved = false;
+  function tick() {
+    const total = totalHearts();
+    const d = total - state.last;
+    if (d > 0) {
+      state.last = total;
+      const ok = takeTokens(d);          /* 매크로가 만든 과도한 연타분은 여기서 걸러진다 */
+      if (ok > 0) {
+        const now = todayKey();
+        if (state.day !== now) { state.day = now; state.dayScore = 0; }
+        state.score += ok;
+        state.dayScore += ok;
+        dirty = true; unsaved = true;
+      }
+    } else if (d < 0) {
+      state.last = total;
+    }
+    if (unsaved) { saveState(); unsaved = false; }
+  }
+
+  /* ---------- 전송 ---------- */
+  function put(path, body, keepalive) {
+    return fetch(DB + path, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      keepalive: !!keepalive
+    }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r; });
+  }
+
+  let pushing = false, pushedAt = 0;
+  function sync(force, keepalive) {
+    if (!state.nick || pushing) return;
+    const now = Date.now();
+    if (!force && !dirty && now - pushedAt < 60000) return;
+    pushing = true;
+    pushedAt = now;
+    const nick = state.nick.slice(0, NICK_MAX);
+    const jobs = [
+      put('/scores/all/' + uid + '.json',
+          { nickname: nick, score: Math.round(state.score), updated: now }, keepalive)
+    ];
+    if (state.dayScore > 0) {
+      jobs.push(put('/scores/daily/' + todayKey() + '/' + uid + '.json',
+                    { nickname: nick, score: Math.round(state.dayScore), updated: now }, keepalive));
+    }
+    Promise.all(jobs).then(function () { dirty = false; })
+      .catch(function () { /* 실패하면 다음 차례에 다시 보낸다 */ })
+      .then(function () { pushing = false; });
+  }
+
+  /* ---------- 목록 ---------- */
+  let tab = 'daily', pollT = 0;
+
+  function cleanNick(v) {
+    const s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, '').trim();
+    return Array.from(s).slice(0, NICK_MAX).join('');
+  }
+  function toRows(data) {
+    const out = [];
+    Object.keys(data || {}).forEach(function (k) {
+      const v = data[k] || {};
+      const sc = Math.floor(Number(v.score));
+      if (!isFinite(sc) || sc <= 0) return;
+      const nm = cleanNick(v.nickname) || '익명';
+      out.push({ uid: k, nick: nm, score: sc });
+    });
+    out.sort(function (a, b) { return b.score - a.score || a.nick.localeCompare(b.nick); });
+    return out;
+  }
+
+  function rowEl(r, n, mine) {
+    const d = document.createElement('div');
+    d.className = 'rrow' + (mine ? ' me' : '') + (n <= 3 ? ' top' + n : '');
+    const a = document.createElement('span'); a.className = 'rn';
+    a.textContent = n === 1 ? '🥇' : n === 2 ? '🥈' : n === 3 ? '🥉' : String(n);
+    const b = document.createElement('span'); b.className = 'rnm'; b.textContent = r.nick;
+    const c = document.createElement('span'); c.className = 'rs'; c.textContent = r.score.toLocaleString();
+    d.appendChild(a); d.appendChild(b); d.appendChild(c);
+    return d;
+  }
+
+  function render(data) {
+    const list = $id('rankList'), me = $id('rankMe');
+    if (!list) return;
+    const all = toRows(data);
+    const myAt = all.findIndex(function (r) { return r.uid === uid; });
+    list.textContent = '';
+    if (!all.length) {
+      const e = document.createElement('div');
+      e.className = 'rempty';
+      e.textContent = tab === 'daily'
+        ? '오늘 아직 기록이 없어요. 하트를 모아 1등을 차지해 보세요!'
+        : '아직 랭킹이 비어 있어요. 첫 번째 주인공이 되어 보세요!';
+      list.appendChild(e);
+    } else {
+      all.slice(0, 20).forEach(function (r, i) { list.appendChild(rowEl(r, i + 1, r.uid === uid)); });
+      if (myAt > 19) {
+        const sep = document.createElement('div');
+        sep.className = 'rsep'; sep.textContent = '· · ·';
+        list.appendChild(sep);
+        list.appendChild(rowEl(all[myAt], myAt + 1, true));
+      }
+    }
+    if (me) {
+      me.textContent = '';
+      const lb = document.createElement('span'); lb.className = 'rme-lb'; lb.textContent = '내 순위';
+      const vl = document.createElement('b');
+      if (!state.nick) vl.textContent = '닉네임을 정하면 참여돼요';
+      else if (myAt >= 0) vl.textContent = (myAt + 1) + '위 · ' + all[myAt].score.toLocaleString() + ' ❤';
+      else vl.textContent = tab === 'daily' ? '오늘 기록 없음' : '기록 없음';
+      me.appendChild(lb); me.appendChild(vl);
+    }
+  }
+
+  function refresh(showLoading) {
+    const list = $id('rankList');
+    if (!list) return;
+    if (!navigator.onLine) {
+      list.innerHTML = '<div class="rerr">오프라인이에요. 연결되면 다시 열어 주세요.</div>';
+      return;
+    }
+    if (showLoading) list.innerHTML = '<div class="rempty">랭킹을 불러오는 중…</div>';
+    const url = tab === 'daily'
+      ? DB + '/scores/daily/' + todayKey() + '.json'
+      : DB + '/scores/all.json';
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (data) { render(data || {}); })
+      .catch(function () {
+        list.innerHTML = '<div class="rerr">랭킹을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>';
+      });
+  }
+
+  /* ---------- 닉네임 ---------- */
+  function suggestNick() {
+    let h = 0;
+    for (let i = 0; i < uid.length; i++) h = (h * 31 + uid.charCodeAt(i)) % 9000;
+    return '몽글' + pad(1000 + h).slice(-4);
+  }
+  function setNick(raw) {
+    const v = cleanNick(raw);
+    if (!v) return false;
+    state.nick = v;
+    saveState();
+    sync(true);
+    return true;
+  }
+
+  /* ---------- 창 ---------- */
+  function setTab(next) {
+    tab = next;
+    const d = $id('rankTabDaily'), a = $id('rankTabAll');
+    if (d && a) {
+      d.classList.toggle('on', tab === 'daily'); d.setAttribute('aria-selected', tab === 'daily' ? 'true' : 'false');
+      a.classList.toggle('on', tab === 'all');   a.setAttribute('aria-selected', tab === 'all' ? 'true' : 'false');
+    }
+    refresh(true);
+  }
+
+  function openModal() {
+    const m = $id('rankModal');
+    if (!m) return;
+    const inp = $id('rankNick');
+    if (inp) inp.value = state.nick || suggestNick();
+    m.classList.add('show');
+    refresh(true);
+    clearInterval(pollT);
+    pollT = setInterval(function () { if (m.classList.contains('show')) refresh(false); }, POLL_MS);
+  }
+  function closeModal() {
+    const m = $id('rankModal');
+    if (m) m.classList.remove('show');
+    clearInterval(pollT);
+    pollT = 0;
+  }
+
+  function init() {
+    const btn = $id('rankBtn');
+    if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
+    const close = $id('rankClose');
+    if (close) close.addEventListener('click', closeModal);
+    const modal = $id('rankModal');
+    if (modal) {
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    }
+    const tD = $id('rankTabDaily'), tA = $id('rankTabAll');
+    if (tD) tD.addEventListener('click', function () { setTab('daily'); });
+    if (tA) tA.addEventListener('click', function () { setTab('all'); });
+
+    const inp = $id('rankNick'), save = $id('rankNickSave');
+    function commit() {
+      if (!setNick(inp ? inp.value : '')) {
+        if (inp) { inp.focus(); inp.select && inp.select(); }
+        return;
+      }
+      if (inp) inp.value = state.nick;
+      toast('닉네임 저장! 랭킹에 올랐어요 🏆');
+      setTimeout(function () { refresh(false); }, 600);
+    }
+    if (save) save.addEventListener('click', commit);
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+
+    setInterval(tick, TICK_MS);
+    setInterval(function () { sync(false); }, SYNC_MS);
+    tick();
+    sync(false);
+    window.addEventListener('pagehide', function () { tick(); sync(true, true); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { tick(); sync(true, true); }
+    });
+  }
+  init();
+
+  return { open: openModal, close: closeModal, sync: sync, total: totalHearts, state: state, uid: uid };
+})();
+
 })();
 </script>
 
@@ -3838,6 +4215,15 @@ window.__petgame = {
 /* ===== PWA: 서비스 워커 등록 + 정보 모달 (배포 패키지 추가분, 게임 로직과 분리) ===== */
 (function () {
   'use strict';
+
+  /* ?debug=1 로 열면 콘솔·페이지 에러를 window.__errs 에 모아 둔다 (검증용) */
+  if (/[?&]debug=1/.test(location.search)) {
+    window.__errs = [];
+    window.addEventListener('error', function (e) { window.__errs.push('error: ' + (e.message || e.error)); });
+    window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + e.reason); });
+    var ce = console.error;
+    console.error = function () { window.__errs.push('console: ' + Array.prototype.join.call(arguments, ' ')); ce.apply(console, arguments); };
+  }
 
   var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || isLocal)) {

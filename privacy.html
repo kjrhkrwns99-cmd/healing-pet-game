@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.json">
 <!--
   ============================================================================
-  배포 정보 (2026-11-29 게시)
+  배포 정보 (2026-12-01 갱신 — 🏆 랭킹 공개)
     · 개발자명  : Jooning
     · 연락 이메일: kjrhkrwns99@gmail.com
     · 시행일    : 2026-11-29
@@ -106,7 +106,7 @@
   <section class="card" id="ko">
     <h2>한국어 개인정보처리방침</h2>
     <p class="muted">
-      시행일: <span>2026년 11월 29일</span><br>
+      시행일: <span>2026년 12월 1일</span><br>
       본 방침은 <strong>몽글몽글 힐링 펫</strong>(웹앱 및 Android 앱, 이하 “게임”)에 적용됩니다.
       게임을 설치하거나 이용하면 본 방침에 안내된 내용에 동의한 것으로 봅니다.
     </p>
@@ -114,8 +114,9 @@
     <h3>1. 수집하는 개인정보</h3>
     <p>
       게임은 <strong>회원가입이 없고, 이름·전화번호·이메일·주소·위치·연락처·사진 등
-      개인을 식별할 수 있는 정보를 수집하거나 서버로 전송하지 않습니다.</strong>
-      개발자는 게임 이용 기록을 보관하는 서버를 운영하지 않습니다.
+      개인을 식별할 수 있는 정보를 수집하지 않습니다.</strong>
+      기본 플레이는 전부 기기 안에서만 처리되며, 이용자가 <strong>🏆 랭킹에 직접 참여하기로 선택한 경우에만</strong>
+      닉네임과 하트 점수가 랭킹 서버로 전송됩니다(아래 3항).
     </p>
 
     <h3>2. 기기 안에만 저장되는 정보</h3>
@@ -132,7 +133,24 @@
       위 정보는 개발자가 열람할 수 없으며, 게임을 삭제하거나 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다.
     </p>
 
-    <h3>3. 광고 및 쿠키</h3>
+    <h3>3. 🏆 랭킹(선택 참여)에서 서버로 전송되는 정보</h3>
+    <p>
+      게임은 이용자가 랭킹에 참여하기로 선택한 경우에만, 아래 정보를 Google Firebase
+      Realtime Database(리전: 싱가포르, asia-southeast1)에 저장합니다.
+    </p>
+    <table>
+      <tr><th>저장 항목</th><th>내용</th><th>보관 위치</th></tr>
+      <tr><td>닉네임</td><td>이용자가 직접 정한 1~12자 표시 이름 — 실명·연락처일 필요가 없습니다</td><td>랭킹 서버</td></tr>
+      <tr><td>하트 점수</td><td>누적 하트 수(전체 랭킹)와 오늘 모은 하트 수(일간 랭킹)</td><td>랭킹 서버</td></tr>
+      <tr><td>기기 식별 키</td><td>이 기기에서 무작위로 만든 익명 키(개인정보와 연결되지 않음)</td><td>기기 내부 · 랭킹 서버</td></tr>
+    </table>
+    <p class="muted">
+      사진, 애정도, 코인, 선택한 동물, 위치·연락처·결제 정보는 랭킹 서버로 전송되지 않습니다.
+      랭킹 참여는 선택 사항이며, 닉네임을 저장하지 않으면 아무것도 전송되지 않습니다.
+      전송을 멈추거나 기록을 지우고 싶으면 아래 11항 연락처로 요청해 주세요(지체 없이 삭제합니다).
+    </p>
+
+    <h3>4. 광고 및 쿠키</h3>
     <p>
       게임은 무료로 제공되며, 향후 <strong>Google AdSense(웹) 또는 Google AdMob(Android 앱)</strong>을 통해
       광고를 표시할 수 있습니다. 광고가 제공되는 경우 Google 및 그 파트너는 다음 정보를 처리할 수 있습니다.
@@ -155,43 +173,44 @@
       광고를 도입할 경우 본 방침과 스토어 등록 정보를 함께 갱신합니다.
     </p>
 
-    <h3>4. 이용 목적과 보관 기간</h3>
+    <h3>5. 이용 목적과 보관 기간</h3>
     <p>
-      게임은 서버에 개인정보를 보관하지 않으므로 개발자가 보관하는 개인정보는 없습니다.
-      기기 안의 게임 데이터는 이용자가 직접 지우기 전까지 기기에 남아 있습니다.
+      기본 플레이에 관한 개인정보는 보관하지 않으며, 기기 안의 게임 데이터는 이용자가 직접 지우기 전까지 기기에 남아 있습니다.
+      랭킹에 참여한 경우 닉네임·하트 점수 기록은 삭제 요청 시 또는 서비스 종료 시까지 보관합니다.
     </p>
 
-    <h3>5. 제3자 제공 및 위탁</h3>
+    <h3>6. 제3자 제공 및 위탁</h3>
     <p>
-      게임은 개인정보를 판매하거나 제3자에게 제공하지 않습니다.
-      다만 광고가 표시되는 경우 위 3항에 적힌 Google의 광고 서비스가 그 목적 범위에서 정보를 처리합니다.
+      게임은 개인정보를 판매하지 않습니다. 랭킹 기록은 서비스 제공을 위해 Google LLC의 Firebase
+      (Realtime Database, 싱가포르 리전)에 저장되며, 그 밖에 제3자에게 제공하지 않습니다.
+      다만 광고가 표시되는 경우 위 4항에 적힌 Google의 광고 서비스가 그 목적 범위에서 정보를 처리합니다.
     </p>
 
-    <h3>6. 아동의 개인정보</h3>
+    <h3>7. 아동의 개인정보</h3>
     <p>
       게임은 만 14세 미만 아동을 주 대상으로 하지 않으며, 아동으로부터 개인정보를 수집하지 않습니다.
       보호자께서 아동이 개인정보를 제공했다고 판단되면 아래 연락처로 알려 주시면 즉시 확인하고 조치합니다.
     </p>
 
-    <h3>7. 이용자의 권리</h3>
+    <h3>8. 이용자의 권리</h3>
     <p>
       이용자는 언제든지 기기에 저장된 게임 데이터를 삭제할 수 있습니다(게임 삭제 또는 브라우저 사이트 데이터 삭제).
       개인정보와 관련한 문의·삭제 요청은 아래 연락처로 보내 주시면 지체 없이 처리합니다.
     </p>
 
-    <h3>8. 안전성 확보 조치</h3>
+    <h3>9. 안전성 확보 조치</h3>
     <p>
-      게임은 개인정보를 서버로 전송하지 않고 기기 안에서만 처리하며, 외부와 통신하는 구간(웹 배포 시)은
-      HTTPS로 제공됩니다.
+      게임은 플레이 데이터를 기기 안에서 처리하고, 랭킹 통신에는 닉네임과 점수만 담아 HTTPS로 전송합니다.
+      웹 배포 구간도 HTTPS로 제공됩니다.
     </p>
 
-    <h3>9. 방침의 변경</h3>
+    <h3>10. 방침의 변경</h3>
     <p>
       법령이나 서비스 내용이 바뀌면 본 방침을 개정할 수 있으며, 개정 시 이 페이지에 시행일과 함께 게시합니다.
       중요한 변경이 있는 경우 게임 내 공지 또는 스토어 업데이트 노트로 알립니다.
     </p>
 
-    <h3>10. 문의처</h3>
+    <h3>11. 문의처</h3>
     <table class="contact">
       <tr><th>개발자</th><td><span>Jooning</span></td></tr>
       <tr><th>이메일</th><td><span>kjrhkrwns99@gmail.com</span></td></tr>
@@ -205,16 +224,17 @@
   <section class="card en" id="en">
     <h2>Privacy Policy (English)</h2>
     <p class="muted">
-      Effective date: <span>November 29, 2026</span><br>
+      Effective date: <span>December 1, 2026</span><br>
       This policy applies to <strong>Mongle Mongle Healing Pet</strong> (the web app and the Android app, “the Game”).
       By installing or using the Game, you agree to this policy.
     </p>
 
     <h3>1. Information we collect</h3>
     <p>
-      The Game has <strong>no sign-up and does not collect or transmit any personally identifiable information</strong>
+      The Game has <strong>no sign-up and does not collect any personally identifiable information</strong>
       such as your name, phone number, email address, postal address, location, contacts, or photos.
-      The developer does not operate a server that stores gameplay records.
+      All normal play is processed on your device. Only if you choose to join the <strong>🏆 leaderboard</strong>
+      are a nickname and your heart score sent to the leaderboard server (see section 3).
     </p>
 
     <h3>2. Data stored only on your device</h3>
@@ -231,7 +251,24 @@
       The developer cannot access this data. It is deleted when you uninstall the Game or clear the site data in your browser.
     </p>
 
-    <h3>3. Ads and cookies</h3>
+    <h3>3. Leaderboard data (opt-in only)</h3>
+    <p>
+      Only if you choose to join the leaderboard, the Game stores the following in Google Firebase
+      Realtime Database (region: Singapore, asia-southeast1):
+    </p>
+    <table>
+      <tr><th>Item</th><th>Contents</th><th>Location</th></tr>
+      <tr><td>Nickname</td><td>A display name of 1–12 characters that you choose — no real name needed</td><td>Leaderboard server</td></tr>
+      <tr><td>Heart score</td><td>Cumulative hearts (all-time) and hearts collected today (daily)</td><td>Leaderboard server</td></tr>
+      <tr><td>Device key</td><td>A random anonymous key generated on this device (not linked to your identity)</td><td>On device and server</td></tr>
+    </table>
+    <p class="muted">
+      Photos, affection, coins, selected pet, location, contacts and payment details are never sent.
+      Joining is optional: if you never save a nickname, nothing is sent. To stop syncing or delete your record,
+      contact us in section 11 and we will delete it promptly.
+    </p>
+
+    <h3>4. Ads and cookies</h3>
     <p>
       The Game is free. In the future it may show ads through <strong>Google AdSense (web) or Google AdMob (Android)</strong>.
       When ads are served, Google and its partners may process:
@@ -254,42 +291,44 @@
       If ads are introduced, this policy and the store listing will be updated.
     </p>
 
-    <h3>4. Purpose and retention</h3>
+    <h3>5. Purpose and retention</h3>
     <p>
-      No personal data is retained on a server. Data on your device remains until you delete it.
+      Data on your device remains until you delete it. If you join the leaderboard, your nickname and
+      heart score are kept until you ask us to delete them or the service ends.
     </p>
 
-    <h3>5. Sharing with third parties</h3>
+    <h3>6. Sharing with third parties</h3>
     <p>
-      The Game does not sell or share personal information. If ads are displayed, Google's advertising services
-      process information as described in section 3.
+      The Game does not sell personal information. Leaderboard records are stored with Google LLC's Firebase
+      (Realtime Database, Singapore) to provide the feature. If ads are displayed, Google's advertising services
+      process information as described in section 4.
     </p>
 
-    <h3>6. Children's privacy</h3>
+    <h3>7. Children's privacy</h3>
     <p>
       The Game is not directed to children under the age of 14 and does not knowingly collect personal information
       from children. Parents or guardians may contact us below and we will act promptly.
     </p>
 
-    <h3>7. Your rights</h3>
+    <h3>8. Your rights</h3>
     <p>
       You can delete all locally stored game data at any time (uninstall the Game or clear browser site data).
       For any privacy request, contact us below and we will respond without undue delay.
     </p>
 
-    <h3>8. Security</h3>
+    <h3>9. Security</h3>
     <p>
-      The Game processes data only on your device and does not transmit personal data to a server.
-      Where the Game is served on the web, it is delivered over HTTPS.
+      The Game processes play data on your device; leaderboard traffic carries only a nickname and a score,
+      sent over HTTPS. Where the Game is served on the web, it is delivered over HTTPS.
     </p>
 
-    <h3>9. Changes to this policy</h3>
+    <h3>10. Changes to this policy</h3>
     <p>
       We may update this policy as laws or the service change. Updates are posted on this page with a new effective date,
       and material changes are announced in the Game or in the store release notes.
     </p>
 
-    <h3>10. Contact</h3>
+    <h3>11. Contact</h3>
     <table class="contact">
       <tr><th>Developer</th><td><span>Jooning</span></td></tr>
       <tr><th>Email</th><td><span>kjrhkrwns99@gmail.com</span></td></tr>
