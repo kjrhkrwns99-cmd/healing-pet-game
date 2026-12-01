@@ -1145,7 +1145,7 @@ Object.assign(Hap, {
   tap(){
     if(!this.ok()) return;
     this.last = performance.now();
-    try{ navigator.vibrate(12); }catch(e){}
+    try{ navigator.vibrate(18); }catch(e){}
   },
   graze(ms){
     if(!this.ok()) return;
@@ -2944,7 +2944,8 @@ const HAND_SC = {head:1.00, cheek:0.98, chin:0.95, belly:1.06, ear:0.92, body:1.
 function makeHand(side){
   return {side, x:-600, y:-600, vx:0, vy:0, rot:0, rotV:0, alpha:0, scale:1,
           press:0, targetPress:0, live:false, virtual:false, sign:(side==='L'?1:-1),
-          part:'head', poseSc:1, trot:0, tx:-600, ty:-600, bob:Math.random()*TAU};
+          part:'head', poseSc:1, trot:0, tx:-600, ty:-600, bob:Math.random()*TAU,
+          cp:0, cps:0, pullX:0, pullY:0, hold:0, inten:0};
 }
 const hands = {L:makeHand('L'), R:makeHand('R')};
 const handList = [hands.L, hands.R];
@@ -2973,12 +2974,13 @@ function handTargets(){
   }
   const S2 = VIEW.draw;
   const pickHand = (h, c) => {
-    if(!c){ h.live = false; h.targetPress = 0; h.virtual = false; return; }
+    if(!c){ h.live = false; h.targetPress = 0; h.virtual = false; h.cp = 0; h.pullX = 0; h.pullY = 0; h.hold = 0; h.inten = 0; return; }
     h.live = true;
     h.virtual = !!c.virtual;
     const pr = Math.max(0, Math.min(1.28, c.press));
-    h.tx = c.x + (c.hand === 'L' ? 1 : -1) * pr * S2 * 0.0045;
-    h.ty = c.y + pr * S2 * 0.014;
+    h.tx = c.x + (c.hand === 'L' ? 1 : -1) * pr * S2 * 0.0065;
+    h.ty = c.y + pr * S2 * 0.021;
+    h.cp = pr; h.pullX = c.pullX || 0; h.pullY = c.pullY || 0; h.hold = c.hold || 0; h.inten = c.intensity || 0;
     h.trot = handAngle(c);
     h.part = c.part;
     const full = HAND.h * (S2 * HAND.scale / HAND.handW);
@@ -3003,14 +3005,15 @@ function handStep(dt, now){
       h.vx += ((h.tx - h.x)*k - h.vx*c) * dt;
       h.vy += ((h.ty - h.y)*k - h.vy*c) * dt;
       h.x += h.vx*dt; h.y += h.vy*dt;
-      const tr = h.trot + clip(h.vx*0.0018, -0.30, 0.30) - clip(h.vy*0.0009, -0.14, 0.14);
+      const tr = h.trot + clip(h.vx*0.0018, -0.30, 0.30) - clip(h.vy*0.0009, -0.14, 0.14) + clip(h.pullX*1.7, -0.20, 0.20);
       h.rotV += ((tr - h.rot)*210 - h.rotV*22) * dt;
       h.rot += h.rotV*dt;
       h.alpha += (1 - h.alpha) * Math.min(1, dt*12);
       h.press += (h.targetPress - h.press) * Math.min(1, dt*10);
       /* the pad settles onto the fur: the hand gives a hair as it presses in */
-      const sc = h.poseSc * (1 - 0.05*h.press);
-      h.scale += (sc - h.scale) * Math.min(1, dt*10);
+      h.cps += (h.cp - h.cps) * Math.min(1, dt*28);
+      const sc = h.poseSc * (1 - 0.05*h.press - 0.02*h.cps - 0.02*h.hold);
+      h.scale += (sc - h.scale) * Math.min(1, dt*16);
     } else if(h.alpha > 0.002){
       h.vy -= 250*dt;
       h.vx *= Math.pow(0.03, dt);
@@ -3018,6 +3021,7 @@ function handStep(dt, now){
       h.alpha *= Math.pow(0.007, dt);
       h.rot += h.rotV*dt; h.rotV *= Math.pow(0.06, dt);
       h.press += (0 - h.press) * Math.min(1, dt*8);
+      h.cps += (0 - h.cps) * Math.min(1, dt*10);
       h.scale += (h.poseSc*0.96 - h.scale) * Math.min(1, dt*8);
       if(h.alpha < 0.003) h.alpha = 0;
     } else {
@@ -3037,12 +3041,13 @@ function drawHands(g, now){
     const bobX = Math.sin(now*0.0017 + h.bob) * 1.7 * h.alpha;
     const bobY = Math.cos(now*0.0013 + h.bob*1.7) * 1.3 * h.alpha;
     const x = h.x + bobX, y = h.y + bobY;
-    const rot = h.rot + Math.sin(now*0.0012 + h.bob)*0.018*h.alpha;
+    const rot = h.rot + Math.sin(now*0.0012 + h.bob)*0.018*h.alpha + Math.sin(now*0.021 + h.bob)*0.032*Math.min(1, h.inten)*h.alpha;
     const src = HAND.small || HAND.tint || HAND.img;
     const sw = (HAND.small ? HAND.smallW : HAND.w);
     const sh = (HAND.small ? HAND.smallH : HAND.h);
     const ax = sw/2, ay = sh*0.014;
-    const sc = h.scale * hw / sw;
+    const pulse = 1 + Math.sin(now*0.0085 + h.bob)*0.012*h.hold*h.alpha;
+    const sc = h.scale * pulse * hw / sw;
     const a = h.alpha * (h.virtual ? 0.90 : 1.0);
     const mir = (h.side === 'R') ? -1 : 1;
     const stamp = (img, dx, dy, alpha) => {
@@ -3050,7 +3055,7 @@ function drawHands(g, now){
       g.globalAlpha = alpha;
       g.translate(x + dx, y + dy);
       g.rotate(rot);
-      g.scale(mir*sc, sc);
+      g.scale(mir*sc*(1 + 0.05*h.cps), sc*(1 - 0.06*h.cps));
       g.drawImage(img, -ax, -ay, sw, sh);
       g.restore();
     };
@@ -3064,6 +3069,22 @@ function drawHands(g, now){
     g.fillStyle = grd;
     g.beginPath(); g.arc(x, y, sr, 0, TAU); g.fill();
     g.restore();
+    /* fingertip dimple + bright rim, so the pad visibly sinks into the fur */
+    const cpv = Math.min(1.2, h.cps);
+    if(cpv > 0.02){
+      const pr2 = S2 * (0.028 + 0.020*cpv);
+      const dg = g.createRadialGradient(x, y, 0, x, y, pr2);
+      dg.addColorStop(0, 'rgba(96,62,42,' + (0.20*cpv*a).toFixed(3) + ')');
+      dg.addColorStop(0.7, 'rgba(96,62,42,' + (0.08*cpv*a).toFixed(3) + ')');
+      dg.addColorStop(1, 'rgba(96,62,42,0)');
+      g.save();
+      g.fillStyle = dg;
+      g.beginPath(); g.arc(x, y, pr2, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,248,238,' + (0.20*Math.min(1, cpv)*a).toFixed(3) + ')';
+      g.lineWidth = 1.6;
+      g.beginPath(); g.arc(x, y, pr2*1.12, 0, TAU); g.stroke();
+      g.restore();
+    }
     /* the warmth of the hand, soaking into the fur under the fingertips */
     if(HAND.glow){
       const gr = S2 * (0.055 + 0.020*h.press);
