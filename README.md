@@ -157,3 +157,9 @@ LD_LIBRARY_PATH=/workspace/tmp/sysroot/usr/lib/x86_64-linux-gnu \
   `manifest.json`·HTML 아이콘 링크에 `?v=2`를 붙여 홈 화면 추가 시 이전 캐시를 우회합니다.
 - 서비스워커 캐시 `healing-pet-v1.0.4`.
 - 검증 페이지 파라미터: `?debug=1` 로 열면 콘솔·페이지 에러가 `window.__errs` 배열에 쌓입니다.
+
+**검증 (2026-12-01, 라이브 https://kjrhkrwns99-cmd.github.io/healing-pet-game/)**
+- 390×844·360×800 뷰포트: 헤더 한 줄 유지(브랜드·코인·진동·소리·🏆·ⓘ), 콘솔·페이지 에러 0, 서비스워커 제어 O
+- 실제 포인터 드래그로 쓰다듬기 → 하트 7 → 4초 뒤 `scores/all/{uid}`·`scores/daily/2026-12-01/{uid}`에 `{nickname:"몽글테스트", score:7}` 기록 확인, 모달 🔥오늘/👑전체 탭·내 순위 2위 표시 정상
+- 보안 규칙 실측: 음수 점수·13자 닉네임·필드 누락·다른 경로·REST DELETE 모두 401 거부, 정상 레코드만 200
+- 아이콘 6종·manifest(`?v=2`)·sw.js(v1.0.4) 모두 200 응답
