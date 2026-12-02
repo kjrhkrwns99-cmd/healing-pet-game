@@ -3084,13 +3084,13 @@ function handFingerAmp(h){
   const wig = Math.min(1, Math.max(0, h.press));
   const rub = Math.min(1, Math.max(0, h.inten));
   const hold = Math.min(1, Math.max(0, h.hold));
-  return 0.020 + 0.052 * wig + 0.026 * rub + 0.010 * hold;
+  return 0.018 + 0.052 * wig + 0.040 * rub + 0.012 * hold;
 }
 
 function drawFingers(g, dt, h){
   if(!HANDF.ready) return false;
   const amp = handFingerAmp(h);
-  const spd = 2.15 + 2.55 * Math.min(1, Math.max(0, h.press)) + 2.0 * Math.min(1, Math.max(0, h.inten));
+  const spd = 2.15 + 2.55 * Math.min(1, Math.max(0, h.press)) + 2.6 * Math.min(1, Math.max(0, h.inten));
   for(let i=0;i<HANDF.list.length;i++){
     const F = HANDF.list[i];
     F.ph += dt * spd;
