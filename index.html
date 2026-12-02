@@ -517,7 +517,7 @@
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.0.4 · v10 모찌볼 · 🏆 랭킹 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.0.6 · v10 모찌볼 · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장돼요. 🏆 랭킹에 참여하면 닉네임과 하트 점수만 서버로 전송돼요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
@@ -2921,6 +2921,207 @@ function buildHandSmall(){
   }catch(e){ HAND.small = null; }
 }
 
+/* ---------------------------------------------------------------------------
+   finger articulation
+
+   The hand is one photograph of a hand seen from the back, fingers pointing up.
+   For the knuckles to bend, the photograph is cut into pieces: the palm keeps
+   everything below the knuckle line, and every finger is split into its three
+   phalanges (proximal · middle · distal) along its two real joint lines. Each
+   piece is drawn rotating about the joint above it, so a finger bends in three
+   places the way a finger does, and the pieces stay stitched together because a
+   piece always reaches a little past its own joint and is drawn over the one
+   below it.
+
+   Geometry is authored against the 560 x 1131 source photo and scaled to
+   whatever HAND.small happens to be.
+   --------------------------------------------------------------------------- */
+const HAND_FINGERS = [
+  {name:'pinky', amp:0.60, yTip:166, yDip:202, yPip:246, yBase:312, ax:[90,180,106],
+   L:[[70,186],[48,228],[22,284],[6,330]], R:[[97,168],[106,200],[112,240],[116,290],[120,332]]},
+  {name:'ring', amp:1.00, yTip:76, yDip:137, yPip:211, yBase:322, ax:[193,88,176],
+   L:[[118,148],[108,180],[112,215],[116,270],[120,332]],
+   R:[[215,120],[210,170],[206,220],[202,270],[196,332]]},
+  {name:'middle', amp:1.05, yTip:4, yDip:85, yPip:183, yBase:330, ax:[289,26,266],
+   L:[[237,78],[228,120],[216,180],[206,240],[198,300],[194,332]],
+   R:[[318,42],[316,140],[311,220],[308,290],[306,332]]},
+  {name:'index', amp:1.00, yTip:26, yDip:104, yPip:198, yBase:338, ax:[377,50,366],
+   L:[[345,52],[332,140],[320,230],[314,320],[313,340]],
+   R:[[405,52],[418,150],[424,250],[431,340]]},
+  {name:'thumb', amp:0.45, yTip:232, yDip:292, yPip:363, yBase:470, ax:[472,246,502],
+   L:[[446,290],[440,370],[446,450],[458,520]],
+   R:[[504,242],[526,318],[541,400],[552,470]]}
+];
+const HAND_F0 = 560;       /* width the geometry was written against */
+const HAND_YEXT = 22;      /* how far a base segment reaches down into the palm */
+const HAND_JOV = 15;       /* how far a segment reaches past its own joint */
+
+function hfX(pts, y){
+  if(y <= pts[0][1]) return pts[0][0];
+  for(let i=1;i<pts.length;i++){
+    const a = pts[i-1], b = pts[i];
+    if(y <= b[1]){
+      const t = (b[1] === a[1]) ? 0 : (y - a[1]) / (b[1] - a[1]);
+      return a[0] + (b[0] - a[0]) * t;
+    }
+  }
+  return pts[pts.length-1][0];
+}
+/* left and right edge of one finger's band at row y; below the knuckle the band
+   narrows toward the finger's axis so a segment never reaches into the next finger */
+function hfBand(f, y){
+  let L = hfX(f.L, y), R = hfX(f.R, y);
+  if(y > f.yBase){
+    const e = Math.min(1, (y - f.yBase) / HAND_YEXT) * 0.45;
+    const Lb = hfX(f.L, f.yBase), Rb = hfX(f.R, f.yBase), c = (Lb + Rb) * 0.5;
+    L = Lb + (c - Lb) * e;
+    R = Rb - (Rb - c) * e;
+  }
+  return [L, R];
+}
+
+const HANDF = {ready:false, palm:null, list:[]};
+
+function buildHandFingers(){
+  const sw = HAND.smallW | 0, sh = HAND.smallH | 0;
+  if(!HAND.small || !sw || !sh) return;
+  const k = sw / HAND_F0;
+  const work = document.createElement('canvas'); work.width = sw; work.height = sh;
+  const wg = work.getContext('2d');
+  const mask = document.createElement('canvas'); mask.width = sw; mask.height = sh;
+  const mg = mask.getContext('2d');
+
+  const pairs = HAND_FINGERS.map(f => ({f, L:[], R:[]}));
+  for(const p of pairs){
+    const ya = Math.max(0, Math.floor((p.f.yTip - 4) * k));
+    const yb = Math.min(sh, Math.ceil((p.f.yBase + HAND_YEXT) * k));
+    p.ya = ya; p.yb = yb;
+    for(let y = ya; y <= yb; y++){
+      const b = hfBand(p.f, y / k);
+      p.L.push([b[0] * k, y]); p.R.push([b[1] * k, y]);
+    }
+  }
+  const path = (p, ya, yb) => {
+    mg.beginPath();
+    let first = true;
+    for(const q of p.L){
+      if(q[1] < ya || q[1] > yb) continue;
+      if(first){ mg.moveTo(q[0], q[1]); first = false; } else mg.lineTo(q[0], q[1]);
+    }
+    for(let i=p.R.length-1;i>=0;i--){
+      const q = p.R[i];
+      if(q[1] < ya || q[1] > yb) continue;
+      mg.lineTo(q[0], q[1]);
+    }
+    mg.closePath();
+    mg.fill();
+    mg.stroke();          /* 2px: neighbouring bands overlap instead of abutting */
+  };
+  mg.fillStyle = '#fff'; mg.strokeStyle = '#fff'; mg.lineWidth = 2;
+
+  /* ---- the palm: the photo with every finger's band above its knuckle taken out ---- */
+  wg.clearRect(0, 0, sw, sh);
+  wg.drawImage(HAND.small, 0, 0);
+  wg.globalCompositeOperation = 'destination-out';
+  for(const p of pairs){
+    mg.clearRect(0, 0, sw, sh);
+    path(p, p.ya, Math.round(p.f.yBase * k));
+    wg.drawImage(mask, 0, 0);
+  }
+  wg.globalCompositeOperation = 'source-over';
+  HANDF.palm = document.createElement('canvas');
+  HANDF.palm.width = sw; HANDF.palm.height = sh;
+  HANDF.palm.getContext('2d').drawImage(work, 0, 0);
+
+  /* ---- the three segments of every finger ---- */
+  HANDF.list = [];
+  for(const p of pairs){
+    const f = p.f;
+    mg.clearRect(0, 0, sw, sh);
+    path(p, p.ya, p.yb);
+    const cuts = {
+      dist: [f.yTip - 4, f.yDip + HAND_JOV],
+      mid:  [f.yDip - HAND_JOV, f.yPip + HAND_JOV],
+      prox: [f.yPip - HAND_JOV, f.yBase + HAND_YEXT]
+    };
+    const seg = {};
+    for(const name in cuts){
+      const ya = Math.max(0, Math.floor(cuts[name][0] * k));
+      const yb = Math.min(sh, Math.ceil(cuts[name][1] * k));
+      wg.clearRect(0, 0, sw, sh);
+      wg.globalCompositeOperation = 'source-over';
+      wg.drawImage(HAND.small, 0, 0);
+      wg.globalCompositeOperation = 'destination-in';
+      wg.drawImage(mask, 0, ya, sw, yb - ya, 0, ya, sw, yb - ya);
+      wg.globalCompositeOperation = 'source-over';
+      let x0 = sw, x1 = 0;
+      for(const q of p.L){ if(q[1] >= ya - 1 && q[1] <= yb + 1 && q[0] < x0) x0 = q[0]; }
+      for(const q of p.R){ if(q[1] >= ya - 1 && q[1] <= yb + 1 && q[0] > x1) x1 = q[0]; }
+      x0 = Math.max(0, Math.floor(x0) - 2);
+      x1 = Math.min(sw, Math.ceil(x1) + 2);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, x1 - x0); c.height = Math.max(1, yb - ya);
+      c.getContext('2d').drawImage(work, x0, ya, c.width, c.height, 0, 0, c.width, c.height);
+      seg[name] = {c, x:x0, y:ya};
+    }
+    const axisAt = (y) => {
+      const ax = f.ax;
+      const t = (y - ax[1]) / (f.yBase - ax[1]);
+      return {x:(ax[0] + (ax[2] - ax[0]) * t) * k, y:y * k};
+    };
+    HANDF.list.push({
+      amp: f.amp, seg,
+      base: axisAt(f.yBase), pip: axisAt(f.yPip), dip: axisAt(f.yDip),
+      ph: (HANDF.list.length * 0.34) + Math.random() * 0.25
+    });
+  }
+  HANDF.ready = true;
+}
+
+/* how far the knuckles swing right now: a light rest on the fur barely moves them,
+   a press or a rub makes them work */
+function handFingerAmp(h){
+  const wig = Math.min(1, Math.max(0, h.press));
+  const rub = Math.min(1, Math.max(0, h.inten));
+  const hold = Math.min(1, Math.max(0, h.hold));
+  return 0.020 + 0.052 * wig + 0.026 * rub + 0.010 * hold;
+}
+
+function drawFingers(g, dt, h){
+  if(!HANDF.ready) return false;
+  const amp = handFingerAmp(h);
+  const spd = 2.15 + 2.55 * Math.min(1, Math.max(0, h.press)) + 2.0 * Math.min(1, Math.max(0, h.inten));
+  for(let i=0;i<HANDF.list.length;i++){
+    const F = HANDF.list[i];
+    F.ph += dt * spd;
+    const bend = (Math.sin(F.ph) + 1) * 0.5 * amp * F.amp;
+    const a1 = bend * 0.6, a2 = bend * 0.9, a3 = bend * 0.5;
+    F.a = [a1, a2, a3];
+    const B = F.base, P = F.pip, D = F.dip, S = F.seg;
+    g.save();
+    g.translate(B.x, B.y); g.rotate(a1); g.translate(-B.x, -B.y);
+      g.drawImage(S.prox.c, S.prox.x, S.prox.y);
+      g.save();
+      g.translate(P.x, P.y); g.rotate(a2); g.translate(-P.x, -P.y);
+        g.drawImage(S.mid.c, S.mid.x, S.mid.y);
+        g.save();
+        g.translate(D.x, D.y); g.rotate(a3); g.translate(-D.x, -D.y);
+          g.drawImage(S.dist.c, S.dist.x, S.dist.y);
+        g.restore();
+      g.restore();
+    g.restore();
+  }
+  return true;
+}
+
+/* palm first, then the fingers on top of it; false means the pieces are not built
+   yet and the caller should fall back to the untouched photograph */
+function drawHandBody(g, dt, h){
+  if(!HANDF.ready || !HANDF.palm) return false;
+  g.drawImage(HANDF.palm, 0, 0);
+  return drawFingers(g, dt, h);
+}
+
 function loadHands(){
   const im = new Image();
   im.onload = ()=>{
@@ -2934,6 +3135,7 @@ function loadHands(){
     buildHandGlow();
     buildHandTint(im);
     buildHandSmall();
+    buildHandFingers();
   };
   im.src = HAND_SRC;
   HAND.img = im;
@@ -3030,7 +3232,7 @@ function handStep(dt, now){
   }
 }
 
-function drawHands(g, now){
+function drawHands(g, now, dt){
   if(!HAND.ready || !HAND.img || DBG.handsOff) return;
   const S2 = VIEW.draw;
   const hw = S2 * HAND.scale;
@@ -3097,7 +3299,16 @@ function drawHands(g, now){
     }
     /* the weight of the hand, shaped like the hand */
     if(HAND.sh) stamp(HAND.sh, 2.5 + 3*h.press, 5 + 4*h.press, 0.34*a*(0.55 + 0.45*h.press));
-    stamp(src, 0, 0, a);
+    /* the hand itself: palm plus every finger's three phalanges, each bending about
+       the joint above it so the knuckles move while the hand is on the fur */
+    g.save();
+    g.globalAlpha = a;
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(mir*sc*(1 + 0.05*h.cps), sc*(1 - 0.06*h.cps));
+    g.translate(-ax, -ay);
+    if(!drawHandBody(g, dt, h)) g.drawImage(src, 0, 0, sw, sh);
+    g.restore();
   }
   g.globalAlpha = 1;
 }
@@ -3147,7 +3358,7 @@ function frame(now){
 
   ctx.clearRect(0,0,W,H);
   if(!DBG.noOverlay) drawPhotoOverlays(ctx);
-  drawHands(ctx, now);
+  drawHands(ctx, now, dt);
 
   for(let i=parts.length-1;i>=0;i--){
     const p = parts[i];
@@ -3767,6 +3978,13 @@ window.__petgame = {
     return {x, y};
   },
   lean: ()=>({deg:+(leanA*57.29578).toFixed(3), x:+leanX.toFixed(2), y:+leanY.toFixed(2)}),
+  /* 손가락 마디 굴곡 상태 (검증용) */
+  fingers: ()=>({
+    ready: HANDF.ready, n: HANDF.list.length,
+    amp: handList.map(h=>+handFingerAmp(h).toFixed(4)),
+    bend: HANDF.list.map(F=>({name:HAND_FINGERS[HANDF.list.indexOf(F)].name,
+      a: (F.a||[0,0,0]).map(v=>+(v*57.29578).toFixed(2))}))
+  }),
   version: 'v10',
   /* test-only: advance the springs by a fixed dt without waiting for animation frames */
   stepSpring(dt, n){
