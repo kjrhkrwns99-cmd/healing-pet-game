@@ -517,7 +517,7 @@
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.0.6 · v10 모찌볼 · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.0.7 · v10 모찌볼 · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장돼요. 🏆 랭킹에 참여하면 닉네임과 하트 점수만 서버로 전송돼요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
@@ -2937,7 +2937,7 @@ function buildHandSmall(){
    whatever HAND.small happens to be.
    --------------------------------------------------------------------------- */
 const HAND_FINGERS = [
-  {name:'pinky', amp:0.60, yTip:166, yDip:202, yPip:246, yBase:312, ax:[90,180,106],
+  {name:'pinky', amp:0.55, yTip:166, yDip:202, yPip:246, yBase:312, ax:[90,180,106],
    L:[[70,186],[48,228],[22,284],[6,330]], R:[[97,168],[106,200],[112,240],[116,290],[120,332]]},
   {name:'ring', amp:1.00, yTip:76, yDip:137, yPip:211, yBase:322, ax:[193,88,176],
    L:[[118,148],[108,180],[112,215],[116,270],[120,332]],
@@ -2948,13 +2948,14 @@ const HAND_FINGERS = [
   {name:'index', amp:1.00, yTip:26, yDip:104, yPip:198, yBase:338, ax:[377,50,366],
    L:[[345,52],[332,140],[320,230],[314,320],[313,340]],
    R:[[405,52],[418,150],[424,250],[431,340]]},
-  {name:'thumb', amp:0.45, yTip:232, yDip:292, yPip:363, yBase:470, ax:[472,246,502],
+  {name:'thumb', amp:0.40, yTip:232, yDip:292, yPip:363, yBase:470, ax:[472,246,502],
    L:[[446,290],[440,370],[446,450],[458,520]],
    R:[[504,242],[526,318],[541,400],[552,470]]}
 ];
 const HAND_F0 = 560;       /* width the geometry was written against */
 const HAND_YEXT = 22;      /* how far a base segment reaches down into the palm */
-const HAND_JOV = 15;       /* how far a segment reaches past its own joint */
+const HAND_JOV = 26;       /* how far a segment reaches past its own joint, deep enough that
+                              a knuckle opening at 30-35 degrees still shows no gap */
 
 function hfX(pts, y){
   if(y <= pts[0][1]) return pts[0][0];
@@ -2980,7 +2981,60 @@ function hfBand(f, y){
   return [L, R];
 }
 
-const HANDF = {ready:false, palm:null, list:[]};
+/* the skin under the finger pieces: every finger band, widened a little and filled with the
+   finger's own tone row by row. A knuckle that bends open then shows warm skin, and the
+   hairline between two bands is skin instead of the white fur behind the hand. */
+function buildFingerSkin(pairs, sw, sh){
+  const src = HAND.small.getContext('2d').getImageData(0, 0, sw, sh).data;
+  const flat = document.createElement('canvas'); flat.width = sw; flat.height = sh;
+  const og = flat.getContext('2d');
+  const DIL = Math.max(2, Math.round(4 * sw / HAND_F0));
+  for(const p of pairs){
+    const rows = [];
+    for(let y = p.ya; y <= p.yb; y++){
+      let L = 1e9, R = -1e9;
+      for(const q of p.L) if(q[1] === y){ if(q[0] < L) L = q[0]; }
+      for(const q of p.R) if(q[1] === y){ if(q[0] > R) R = q[0]; }
+      if(R <= L) continue;
+      const a = Math.floor(L + (R - L) * 0.32), z = Math.ceil(L + (R - L) * 0.68);
+      let r=0, g=0, bl=0, n=0;
+      for(let x=Math.max(0, a); x<=Math.min(sw-1, z); x++){
+        const i = (y*sw + x)*4;
+        if(src[i+3] > 200){ r += src[i]; g += src[i+1]; bl += src[i+2]; n++; }
+      }
+      rows.push(n ? {y, L, R, c:[r/n, g/n, bl/n]} : null);
+    }
+    /* smooth the tone down the finger so the fill has no stripes */
+    for(let i=0;i<rows.length;i++){
+      if(!rows[i]) continue;
+      let r=0, g=0, bl=0, n=0;
+      for(let j=Math.max(0, i-6); j<=Math.min(rows.length-1, i+6); j++){
+        const q = rows[j]; if(!q) continue;
+        r += q.c[0]; g += q.c[1]; bl += q.c[2]; n++;
+      }
+      rows[i].c = [r/n, g/n, bl/n];
+    }
+    for(const q of rows){
+      if(!q) continue;
+      og.fillStyle = 'rgb(' + Math.round(q.c[0]*0.985) + ',' + Math.round(q.c[1]*0.985) + ',' + Math.round(q.c[2]*0.985) + ')';
+      const x0 = Math.max(0, Math.floor(q.L) - DIL), x1 = Math.min(sw, Math.ceil(q.R) + DIL);
+      og.fillRect(x0, q.y, x1 - x0, 1);
+    }
+  }
+  /* soften every edge, so the patch never shows as a panel over the palm or a crease */
+  const out = document.createElement('canvas'); out.width = sw; out.height = sh;
+  const og2 = out.getContext('2d');
+  try{ og2.filter = 'blur(' + Math.max(2, Math.round(DIL * 0.8)) + 'px)'; }catch(e){}
+  og2.drawImage(flat, 0, 0);
+  og2.filter = 'none';
+  og2.globalCompositeOperation = 'destination-in';
+  og2.drawImage(HAND.small, 0, 0);     /* never a skin halo on the fur outside the hand */
+  return out;
+}
+
+const HANDF = {ready:false, palm:null, skin:null, list:[], force:null,
+               w:0,        /* the knuckle wave's clock, in radians of the wave */
+               spd:4.4};   /* how fast that wave runs, rad/s */
 
 function buildHandFingers(){
   const sw = HAND.smallW | 0, sh = HAND.smallH | 0;
@@ -3032,6 +3086,7 @@ function buildHandFingers(){
   HANDF.palm = document.createElement('canvas');
   HANDF.palm.width = sw; HANDF.palm.height = sh;
   HANDF.palm.getContext('2d').drawImage(work, 0, 0);
+  HANDF.skin = buildFingerSkin(pairs, sw, sh);
 
   /* ---- the three segments of every finger ---- */
   HANDF.list = [];
@@ -3044,6 +3099,9 @@ function buildHandFingers(){
       mid:  [f.yDip - HAND_JOV, f.yPip + HAND_JOV],
       prox: [f.yPip - HAND_JOV, f.yBase + HAND_YEXT]
     };
+    /* a segment's top edge is the fingertip itself for dist and an inner cut for the rest;
+       only an inner cut is faded, so it melts into the piece below instead of drawing a line */
+    const softBottom = {dist:true, mid:true, prox:true};
     const seg = {};
     for(const name in cuts){
       const ya = Math.max(0, Math.floor(cuts[name][0] * k));
@@ -3061,7 +3119,17 @@ function buildHandFingers(){
       x1 = Math.min(sw, Math.ceil(x1) + 2);
       const c = document.createElement('canvas');
       c.width = Math.max(1, x1 - x0); c.height = Math.max(1, yb - ya);
-      c.getContext('2d').drawImage(work, x0, ya, c.width, c.height, 0, 0, c.width, c.height);
+      const cc = c.getContext('2d');
+      cc.drawImage(work, x0, ya, c.width, c.height, 0, 0, c.width, c.height);
+      if(softBottom[name]){
+        const fade = Math.max(3, Math.round(5 * k));
+        cc.globalCompositeOperation = 'destination-out';
+        const fg = cc.createLinearGradient(0, c.height, 0, c.height - fade);
+        fg.addColorStop(0, 'rgba(0,0,0,1)');
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        cc.fillStyle = fg; cc.fillRect(0, c.height - fade, c.width, fade);
+        cc.globalCompositeOperation = 'source-over';
+      }
       seg[name] = {c, x:x0, y:ya};
     }
     const axisAt = (y) => {
@@ -3071,30 +3139,31 @@ function buildHandFingers(){
     };
     HANDF.list.push({
       amp: f.amp, seg,
-      base: axisAt(f.yBase), pip: axisAt(f.yPip), dip: axisAt(f.yDip),
-      ph: (HANDF.list.length * 0.34) + Math.random() * 0.25
+      base: axisAt(f.yBase), pip: axisAt(f.yPip), dip: axisAt(f.yDip)
     });
   }
   HANDF.ready = true;
 }
 
-/* how far the knuckles swing right now: a light rest on the fur barely moves them,
-   a press or a rub makes them work */
+/* how far the knuckles swing right now: a light rest on the fur keeps a soft, clearly
+   visible fidget going, and a press or a rub makes the fingers work hard */
 function handFingerAmp(h){
   const wig = Math.min(1, Math.max(0, h.press));
   const rub = Math.min(1, Math.max(0, h.inten));
   const hold = Math.min(1, Math.max(0, h.hold));
-  return 0.018 + 0.052 * wig + 0.040 * rub + 0.012 * hold;
+  return 0.11 + 0.26 * wig + 0.15 * rub + 0.04 * hold;
 }
 
 function drawFingers(g, dt, h){
   if(!HANDF.ready) return false;
-  const amp = handFingerAmp(h);
-  const spd = 2.15 + 2.55 * Math.min(1, Math.max(0, h.press)) + 2.6 * Math.min(1, Math.max(0, h.inten));
+  const amp = HANDF.force ? HANDF.force.amp : handFingerAmp(h);
+  const spd = HANDF.spd;
+  const wave = HANDF.force ? HANDF.force.w : HANDF.w;
   for(let i=0;i<HANDF.list.length;i++){
     const F = HANDF.list[i];
-    F.ph += dt * spd;
-    const bend = (Math.sin(F.ph) + 1) * 0.5 * amp * F.amp;
+    /* every finger starts the same wave 0.15 s later than the one before it: at 4.4-7 rad/s
+       that is a 0.7-1 rad lag, so the knuckles ripple one after another */
+    const bend = (Math.sin(wave - i * 0.15 * spd) + 1) * 0.5 * amp * F.amp;
     const a1 = bend * 0.6, a2 = bend * 0.9, a3 = bend * 0.5;
     F.a = [a1, a2, a3];
     const B = F.base, P = F.pip, D = F.dip, S = F.seg;
@@ -3119,6 +3188,7 @@ function drawFingers(g, dt, h){
 function drawHandBody(g, dt, h){
   if(!HANDF.ready || !HANDF.palm) return false;
   g.drawImage(HANDF.palm, 0, 0);
+  if(HANDF.skin) g.drawImage(HANDF.skin, 0, 0);
   return drawFingers(g, dt, h);
 }
 
@@ -3230,6 +3300,18 @@ function handStep(dt, now){
       h.vx = 0; h.vy = 0; h.rotV = 0;
     }
   }
+  /* one clock runs the knuckle wave for every finger, advanced once per frame; the speed
+     follows whichever hand is pressing or rubbing hardest */
+  let wPress = 0, wInten = 0;
+  for(let i=0;i<handList.length;i++){
+    const h = handList[i];
+    if(h.alpha < 0.01) continue;
+    if(h.press > wPress) wPress = h.press;
+    if(h.inten > wInten) wInten = h.inten;
+  }
+  const spdT = 4.4 + 1.5 * Math.min(1, Math.max(0, wPress)) + 1.2 * Math.min(1, Math.max(0, wInten));
+  HANDF.spd += (spdT - HANDF.spd) * Math.min(1, dt * 2.5);
+  HANDF.w += dt * HANDF.spd;
 }
 
 function drawHands(g, now, dt){
@@ -3981,10 +4063,18 @@ window.__petgame = {
   /* 손가락 마디 굴곡 상태 (검증용) */
   fingers: ()=>({
     ready: HANDF.ready, n: HANDF.list.length,
+    spd: +HANDF.spd.toFixed(3), w: +HANDF.w.toFixed(3),
+    pos: handList.map(h=>({side:h.side, x:+h.x.toFixed(1), y:+h.y.toFixed(1),
+      sc:+h.scale.toFixed(3), a:+h.alpha.toFixed(2), press:+h.press.toFixed(3)})),
     amp: handList.map(h=>+handFingerAmp(h).toFixed(4)),
     bend: HANDF.list.map(F=>({name:HAND_FINGERS[HANDF.list.indexOf(F)].name,
       a: (F.a||[0,0,0]).map(v=>+(v*57.29578).toFixed(2))}))
   }),
+  /* test-only: hold the knuckle pose still (amp 0 = straight) */
+  fingerPose(amp, w){
+    HANDF.force = (amp === null || amp === undefined) ? null : {amp: amp, w: w || 0};
+    return HANDF.force;
+  },
   version: 'v10',
   /* test-only: advance the springs by a fixed dt without waiting for animation frames */
   stepSpring(dt, n){
@@ -4001,6 +4091,17 @@ window.__petgame = {
   },
   maskAt: (u, v)=> maskAtUV(Pet.id, u, v),
   maskPng(id){ const c = maskCanvasFor(id || Pet.id); return c ? c.toDataURL('image/png') : null; },
+  /* the cut hand pieces, for checking seams (verification only) */
+  handPngs(){
+    const o = {palm: HANDF.palm ? HANDF.palm.toDataURL('image/png') : null,
+               skin: HANDF.skin ? HANDF.skin.toDataURL('image/png') : null, seg: {}};
+    for(let i=0;i<HANDF.list.length;i++){
+      const nm = HAND_FINGERS[i].name, s = HANDF.list[i].seg;
+      o.seg[nm] = {};
+      for(const k in s) o.seg[nm][k] = {png: s[k].c.toDataURL('image/png'), x: s[k].x, y: s[k].y};
+    }
+    return o;
+  },
   maskCover: (id)=> maskCoverage(id || Pet.id),
   custom: {
     has(){ return !!CUSTOM.square; },
