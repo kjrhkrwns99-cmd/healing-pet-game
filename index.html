@@ -466,6 +466,39 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.tab,.act,.iconbtn,.bubble,.bar i{transition:none}.hint .hand{animation:none}}
 
 .tab .te{width:39px;height:39px;filter:none;overflow:visible}.tab .te svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px #805e5020)}.tab.on .te{transform:scale(1.08)}.tab .tl{font-weight:800}.tab.on::after{content:"♡";position:absolute;top:2px;right:5px;color:#bd4d79;font-size:11px;pointer-events:none}@media(max-height:680px){.tab .te{width:30px;height:30px}}
+
+/* V5: dedicated dialogue strip outside the animal canvas */
+#app{gap:7px;padding-left:12px;padding-right:12px}
+.pet-dialogue{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 10px;background:#fffdf9;border:1.5px solid #f1cbdc;border-radius:20px;box-shadow:0 3px 0 #efd6df;color:#805267}
+.dialogue-avatar{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#ffe5ef;font-size:22px;color:#bd4d79}
+.dialogue-avatar svg{width:32px;height:32px}
+.dialogue-copy{flex:1;min-width:0}
+.dialogue-label{display:block;font-size:9px;font-weight:800;color:#a76b86;line-height:1.2}
+.pet-dialogue .bubble,.pet-dialogue .bubble.show{position:static;transform:none;opacity:1;max-width:none;padding:0;border:0;background:none;box-shadow:none;text-align:left;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#71465b}
+.pet-dialogue .bubble::after{display:none}
+.dialogue-heart{font-size:24px;color:#e89ab8;line-height:1}
+.meters{background:#fffdf9;border:2px solid #f3d2df;border-radius:22px;box-shadow:0 3px 0 #eed3de;padding:8px 11px}
+.mrow .l #petLabel::before{content:"♡ ";color:#e28bac}
+.bar{height:12px;border:1px solid #f1d1df;background:#fae7ef}
+.bar i{background:repeating-linear-gradient(135deg,#ee9abb 0 9px,#f6b2cb 9px 18px);box-shadow:none}
+.stats>div{flex:1;text-align:center;background:#fff1f5;border:1px solid #f7dfe8;border-radius:11px;padding:4px 2px;font-size:10px}
+.actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.act{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;padding:6px 2px 7px;border-radius:19px;min-width:0}
+.act .ai{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#ffffffb8;font-size:24px}
+.act .at{width:100%;align-items:center;gap:2px}
+.act .at b{font-size:11px;white-space:normal;line-height:1.2}
+.act .at small{font-size:9px;white-space:normal;line-height:1.15}
+.act[data-act="treat"]{background:#fff1d9;border-color:#f2d9aa;box-shadow:0 3px 0 #ead5b2}
+.act[data-act="toy"]{background:#e4f5e9}
+.act[data-act="bonus2x"]{background:#ffe1ee}
+.act[data-act="bonusgift"]{background:#eee3ff}
+.hint{align-items:end;padding-bottom:8px}
+.hint .card{padding:5px 10px;font-size:10px;box-shadow:none;background:#fffdf5e8}
+.hint .hand{font-size:15px}
+.hint .htxt em{display:none}
+@media(max-height:680px){.pet-dialogue{min-height:36px;padding:2px 8px}.dialogue-avatar{width:28px;height:28px;flex-basis:28px}.dialogue-avatar svg{width:26px;height:26px}.act .ai{width:26px;height:26px;flex-basis:26px;font-size:18px}.act{padding:3px 2px}.meters{padding:5px 9px}.stats>div{padding:2px}.bar{margin:5px 0}}
+@media(max-height:460px) and (orientation:landscape){#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,35%);grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px}header{grid-column:1/-1}.tabs{grid-column:1/-1}.stage{grid-column:1;grid-row:3/5}.pet-dialogue{grid-column:2;grid-row:3;align-self:start}.meters{grid-column:2;grid-row:3;align-self:end}.actions{grid-column:2;grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr))}.act{flex-direction:row}.act .at small{font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -491,7 +524,7 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
     <canvas id="petCanvas"></canvas>
     <div class="vignette"></div>
     <canvas id="fx"></canvas>
-    <div class="bubble" id="bubble"></div>
+    
     <button class="handtoggle on" id="handToggle" aria-label="두 손 쓰다듬기"><span class="ic">👐</span>두 손 <span class="st" id="handSt">ON</span></button>
     <div class="combo" id="combo">💗 연속 <b id="comboNum">0</b></div>
     <div class="dblbadge" id="dblBadge">애정도 ×2 · <b id="dblLeft">60</b>초</div>
@@ -530,6 +563,7 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
     <div class="hint" id="hint"><div class="card"><span class="hand">🖐️</span><span class="htxt">손끝으로 살살 쓰다듬어 주세요<br>우리 조금씩 친해져요 ♡<em>📷 내 사진도 모찌가 돼요</em></span></div></div>
   </main>
 
+  <div class="pet-dialogue"><span class="dialogue-avatar" id="dialogueAvatar" aria-hidden="true">♡</span><div class="dialogue-copy"><span class="dialogue-label">우리의 작은 대화</span><div class="bubble" id="bubble" role="status">오늘도 함께 있어요 ♡</div></div><span class="dialogue-heart" aria-hidden="true">♡</span></div>
   <section class="meters">
     <div class="mrow">
       <div class="l"><span id="petLabel">고양이</span><i class="sep">·</i><span id="lvName">낯가림</span></div>
@@ -565,7 +599,7 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.0.8 · 몽글 UI · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.1.0 · 포근한 펫 다이어리 · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장돼요. 🏆 랭킹에 참여하면 닉네임과 하트 점수만 서버로 전송돼요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
@@ -1251,6 +1285,8 @@ function toast(msg){
 let bubbleT = null;
 function say(text, ms){
   bubble.textContent = text;
+  const avatar = document.getElementById('dialogueAvatar');
+  if(avatar) avatar.innerHTML = PET_TAB_ART[S.cur] || '♡';
   bubble.classList.add('show');
   clearTimeout(bubbleT);
   bubbleT = setTimeout(()=> bubble.classList.remove('show'), ms || 2600);
