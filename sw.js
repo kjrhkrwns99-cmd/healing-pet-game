@@ -8,7 +8,7 @@
    ========================================================================== */
 'use strict';
 
-const CACHE_VERSION = 'v1.0.7';
+const CACHE_VERSION = 'v1.0.9';
 const CACHE_NAME = 'healing-pet-' + CACHE_VERSION;
 
 /* 오프라인 첫 실행에 꼭 필요한 파일들 (없는 파일이 하나 있어도 설치는 계속) */
@@ -69,7 +69,8 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, {cache:'no-store'});
+        if (!fresh.ok) return fresh;
         const cache = await caches.open(CACHE_NAME);
         cache.put('./index.html', fresh.clone()).catch(() => {});
         return fresh;
