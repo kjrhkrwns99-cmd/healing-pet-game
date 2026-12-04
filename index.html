@@ -2277,12 +2277,34 @@ let happyTarget = 0, mixPos = 0, happyMix = 0;
 let leanA = 0, leanX = 0, leanY = 0;
 let brX = 0, brY = 0, breathT = 0;
 let pressGlow = 0;
+let chinRelax = 0, chinRelaxAnnounced = false;
+function chinContact(c){return !!(c && S.cur==='cat' && c.part==='chin' && !c.virtual && c.down);}
+function chinGlide(c,dx,dy,speed,ms){
+  if(!chinContact(c) || speed<0.6)return;
+  const rate = speed / Math.max(8,ms||16) / Math.max(1,VIEW.draw) * 1000;
+  const glide = clip(rate*1.3,0.06,0.82);
+  c.tgDragX = dx/speed * glide * 0.024;
+  c.tgDragY = dy/speed * glide * (dy<0 ? 0.031 : 0.021);
+  c.tgDragS = glide;
+  c.chinStroke = clip((0.30-0.55*dy/speed)*glide,0.04,0.76);
+}
+function chinRelaxStep(now,dt,live){
+  if(S.cur!=='cat'){chinRelax=0;chinRelaxAnnounced=false;return 0;}
+  const still = live && now-live.lastMove>=420;
+  chinRelax = ease(chinRelax,still?1:0,dt,still?0.23:0.36);
+  if(!still && chinRelax<0.12)chinRelaxAnnounced=false;
+  if(still && chinRelax>0.70 && !chinRelaxAnnounced && !DBG.noHappy){
+    chinRelaxAnnounced=true;say('골골골… 턱 밑이 좋아요',1700);
+  }
+  return chinRelax;
+}
 
 function makeContact(id){
   return {id, virtual:false, hand:'R', handSet:false, down:false,
     x:0, y:0, sx:0, sy:0, part:'head',
     press:0, hold:0, act:0, intensity:0, pressV:0,
     gx:0, gy:0, pullX:0, pullY:0, pullVX:0, pullVY:0, tgPX:0, tgPY:0,
+    dragX:0, dragY:0, dragS:0, tgDragX:0, tgDragY:0, tgDragS:0, chinStroke:0,
     lastMove:0, seen:0, flickAt:-9999};
 }
 function getContact(id){
@@ -2331,7 +2353,8 @@ function pressStep(c, dt){
   c.dragX += (c.tgDragX - c.dragX) * dk;
   c.dragY += (c.tgDragY - c.dragY) * dk;
   c.dragS += (c.tgDragS - c.dragS) * dk;
-  if(!c.down){
+  if(!chinContact(c) || now-c.lastMove>105){
+    c.chinStroke *= Math.exp(-dt*9);
     const rel = Math.exp(-dt * 9);
     c.tgDragX *= rel; c.tgDragY *= rel; c.tgDragS *= rel;
     if(c.dragS < 0.0005) c.dragS = 0;
@@ -2654,7 +2677,8 @@ function strokeContact(c, dx, dy, speed, ms){
     if(Hap.ok()) Hap.touch(part === 'cheek' ? 9 : 6, 0);
   }
   if((c.x - c.sx)*dx + (c.y - c.sy)*dy < 0){ c.sx = c.x; c.sy = c.y; }
-  pushComb(c.x, c.y, dx, dy, speed, c.virtual ? 0.62 : 1);
+  chinGlide(c,dx,dy,speed,ms);
+  pushComb(c.x, c.y, dx, dy, speed, chinContact(c) ? (dy<0?1.38:1.08) : c.virtual ? 0.62 : 1);
   if(!c.virtual) pushPath(c.x, c.y);
   petReaction(c, dx, dy, speed, ms);
   dustPush(c.x, c.y, speed);
@@ -2678,6 +2702,7 @@ function onDown(e){
   c.x = c.sx = pt.x; c.y = c.sy = pt.y;
   c.gx = pt.x; c.gy = pt.y;
   c.pullX = 0; c.pullY = 0; c.tgPX = 0; c.tgPY = 0;
+  c.dragX = c.dragY = c.dragS = c.tgDragX = c.tgDragY = c.tgDragS = c.chinStroke = 0;
   c.part = partAt(pt.x, pt.y);
   c.act = Math.max(c.act, 0.5);
   c.press = Math.max(c.press, 0.03);
@@ -2710,13 +2735,14 @@ function onMove(e){
   const pt = {x: e.clientX - r.left, y: e.clientY - r.top};
   const dx = pt.x - p.x, dy = pt.y - p.y;
   const speed = Math.sqrt(dx*dx + dy*dy);
-  p.x = pt.x; p.y = pt.y; p.t = performance.now();
-  lastMoveT = performance.now();
+  const now = performance.now(), ms = now-p.t;
+  p.x = pt.x; p.y = pt.y; p.t = now;
+  lastMoveT = now;
   if(speed > 0.6){
     const c = getContact(key);
     c.x = pt.x; c.y = pt.y;
     c.touchPressure = e.pointerType === 'pen' || (e.pointerType === 'touch' && e.pressure > 0 && e.pressure !== 0.5) ? clip(e.pressure,0,1) : 0.5;
-    strokeContact(c, dx, dy, speed);
+    strokeContact(c, dx, dy, speed, ms);
   } else {
     pushPath(pt.x, pt.y);
   }
@@ -2758,7 +2784,7 @@ stage.addEventListener('pointerdown', onDown, {passive:false});
 stage.addEventListener('pointermove', onMove, {passive:false});
 window.addEventListener('pointerup', onUp);
 window.addEventListener('pointercancel', onCancel);
-window.addEventListener('blur', ()=>{ pointers.clear(); dragging = false; });
+window.addEventListener('blur', ()=>{ for(const key of pointers.keys())dropPointer(key); dragging = false; });
 stage.addEventListener('dragstart', e=>e.preventDefault());
 
 function syncAssistUI(){
@@ -3254,6 +3280,7 @@ function handFingerAmp(h){
   const wig = Math.min(1, Math.max(0, h.press));
   const rub = Math.min(1, Math.max(0, h.inten));
   const hold = Math.min(1, Math.max(0, h.hold));
+  if(h.chin > 0.015)return clip(h.chin*(0.05+0.38*h.cps+0.33*h.chinStroke),0,0.52);
   return 0.025 + 0.13 * wig + 0.12 * rub + 0.025 * hold;
 }
 
@@ -3266,8 +3293,10 @@ function drawFingers(g, dt, h){
     const F = HANDF.list[i];
     /* every finger starts the same wave 0.15 s later than the one before it: at 4.4-7 rad/s
        that is a 0.7-1 rad lag, so the knuckles ripple one after another */
-    const bend = (0.68 + 0.32 * Math.sin(wave - i * 0.15 * spd)) * amp * F.amp;
-    const a1 = bend * 0.6, a2 = bend * 0.9, a3 = bend * 0.5;
+    const contactCurl=h.chin>0.015 && !HANDF.force;
+    const curlWeight=[0.52,0.92,1,0.68,0.39][i]||0.55;
+    const bend=(contactCurl?curlWeight:(0.68+0.32*Math.sin(wave-i*0.15*spd)))*amp*F.amp;
+    const a1=bend*(contactCurl?0.41:0.6), a2=bend*0.9, a3=bend*(contactCurl?0.69:0.5);
     F.a = [a1, a2, a3];
     const B = F.base, P = F.pip, D = F.dip, S = F.seg;
     g.save();
@@ -3320,7 +3349,7 @@ function makeHand(side){
   return {side, x:-600, y:-600, vx:0, vy:0, rot:0, rotV:0, alpha:0, scale:1,
           press:0, targetPress:0, live:false, virtual:false, sign:(side==='L'?1:-1),
           part:'head', poseSc:1, trot:0, tx:-600, ty:-600, bob:Math.random()*TAU,
-          cp:0, cps:0, pullX:0, pullY:0, hold:0, inten:0};
+          cp:0, cps:0, pullX:0, pullY:0, hold:0, inten:0, chin:0, chinStroke:0, targetChin:0, targetChinStroke:0};
 }
 const hands = {L:makeHand('L'), R:makeHand('R')};
 const handList = [hands.L, hands.R];
@@ -3349,13 +3378,15 @@ function handTargets(){
   }
   const S2 = VIEW.draw;
   const pickHand = (h, c) => {
-    if(!c){ h.live = false; h.targetPress = 0; h.virtual = false; h.cp = 0; h.pullX = 0; h.pullY = 0; h.hold = 0; h.inten = 0; return; }
+    if(!c){ h.live = false; h.targetPress = 0; h.virtual = false; h.cp = 0; h.pullX = 0; h.pullY = 0; h.hold = 0; h.inten = 0; h.targetChin = h.targetChinStroke = 0; return; }
     h.live = true;
     h.virtual = !!c.virtual;
     const pr = Math.max(0, Math.min(1.28, c.press));
     h.tx = c.x + (c.hand === 'L' ? 1 : -1) * pr * S2 * 0.0065;
     h.ty = c.y + pr * S2 * 0.021;
     h.cp = pr; h.pullX = c.pullX || 0; h.pullY = c.pullY || 0; h.hold = c.hold || 0; h.inten = c.intensity || 0;
+    h.targetChin = chinContact(c) ? 1 : 0;
+    h.targetChinStroke = h.targetChin ? c.chinStroke || 0 : 0;
     h.trot = handAngle(c);
     h.part = c.part;
     const full = HAND.h * (S2 * HAND.scale / HAND.handW);
@@ -3372,6 +3403,8 @@ function handTargets(){
 function handStep(dt, now){
   for(let i=0;i<handList.length;i++){
     const h = handList[i];
+    h.chin = ease(h.chin,h.targetChin,dt,0.052);
+    h.chinStroke = ease(h.chinStroke,h.targetChinStroke,dt,0.074);
     if(h.live){
       const k = 420, c = 38;
       if(h.alpha < 0.02 && Math.abs(h.tx - h.x) + Math.abs(h.ty - h.y) > 320){
@@ -3513,7 +3546,10 @@ function frame(now){
   holdTick(dt);
 
   const held = contacts.some(c=>c.down && c.act > 0.05);
-  if(dragging || held) happyTarget = 1;
+  const liveChin = contacts.find(chinContact);
+  const relax = chinRelaxStep(now,dt,liveChin);
+  if(liveChin)happyTarget=0;
+  else if(dragging || held) happyTarget = 1;
   else if(performance.now() - lastMoveT > 900) happyTarget = 0;
 
   for(const c of cstore.values()) pressStep(c, dt);
@@ -3528,7 +3564,7 @@ function frame(now){
   } else {
     mixPos = Math.max(0, mixPos - dt*1.7);
   }
-  happyMix = smooth01(mixPos);
+  happyMix = DBG.noHappy ? 0 : Math.max(smooth01(mixPos),smooth01(relax));
   // Brief relaxed expression pulses reuse the existing face photo, not a fake drawn eyelid.
   if(REAL_TOUCH[S.cur] && !DBG.noHappy && !held && !dragging){
     const cycle = ({cat:5700,dog:4300,capybara:7300,hamster:3900})[S.cur];
@@ -3542,7 +3578,7 @@ function frame(now){
     const a = Math.min(1, c.act) * Math.min(1, Math.max(0, c.press)*1.4);
     if(a > ambLv) ambLv = a;
   }
-  if(Snd.ambSet) Snd.ambSet(ambLv * (0.030 + 0.032*happyMix));
+  if(Snd.ambSet) Snd.ambSet(liveChin || relax > 0.02 ? 0.018*ambLv+0.055*relax : ambLv*(0.030+0.032*happyMix));
 
   breathStep(dt);
   handStep(dt, now);
@@ -3629,7 +3665,7 @@ function selectPet(id, quiet){
   layoutStage();
   const p = petById(id);
   petLabel.textContent = p.name;
-  happyMix = 0; happyTarget = 0; mixPos = 0;
+  happyMix = 0; happyTarget = 0; mixPos = 0; chinRelax = 0; chinRelaxAnnounced = false;
   leanA = 0; leanX = 0; leanY = 0;
   dust.length = 0; combs.length = 0;
   bindPet(id);
@@ -4185,7 +4221,7 @@ window.__petgame = {
     HANDF.force = (amp === null || amp === undefined) ? null : {amp: amp, w: w || 0};
     return HANDF.force;
   },
-  version: 'v10',
+  version: 'v10-chin-touch',
   /* test-only: advance the springs by a fixed dt without waiting for animation frames */
   stepSpring(dt, n){
     dt = dt || 1/60; n = n || 1;
