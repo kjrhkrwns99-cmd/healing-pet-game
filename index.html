@@ -1341,6 +1341,8 @@ const GL = (function(){
     'uniform sampler2D uMask;',    // softness weight: red = how much this pixel may give
     'uniform float uMaskOn;',
     'uniform float uHappy;',
+    'uniform vec4 uLifeBody;',
+    'uniform float uBreath;',
     'uniform vec3  uPhoto;',      // photo origin (stage px) + photo side (stage px)
     'uniform float uStageH;',     // stage height in CSS px
     'uniform float uDpr;',
@@ -1454,10 +1456,13 @@ const GL = (function(){
     '  glow = min(glow, vec3(0.055));',
     '',
     '  vec2 off = pressOff + pullOff;',
+    '  vec2 body = (uv - uLifeBody.xy) / max(uLifeBody.zw, vec2(0.001));',
+    '  float breathMask = pow(max(0.0, 1.0 - dot(body,body)), 2.0) * mw;',
+    '  off -= (uv - uLifeBody.xy) * uBreath * breathMask;',
     '  vec2 suv = uv + off;',
     '  vec4 c0 = texture2D(uTex0, suv);',
     '  if(uHappy > 0.001){',
-    '    vec4 hh = texture2D(uTex1, uv + off);',
+    '    vec4 hh = texture2D(uTex1, suv);',
     '    c0.rgb = mix(c0.rgb, hh.rgb, hh.a * uHappy);',
     '  }',
     '  vec3 col = c0.rgb;',
@@ -1512,7 +1517,7 @@ const GL = (function(){
     const loc = g.getAttribLocation(p, 'aPos');
     g.enableVertexAttribArray(loc);
     g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
-    ['uTex0','uTex1','uMask','uMaskOn','uHappy','uPhoto','uStageH','uDpr','uAO','uRim','uContrast'].forEach(n=>{ st.loc[n] = g.getUniformLocation(p, n); });
+    ['uTex0','uTex1','uMask','uMaskOn','uHappy','uPhoto','uStageH','uDpr','uAO','uRim','uContrast','uLifeBody','uBreath'].forEach(n=>{ st.loc[n] = g.getUniformLocation(p, n); });
     st.loc.uDent = g.getUniformLocation(p, 'uDent[0]');
     st.loc.uDrag = g.getUniformLocation(p, 'uDrag[0]');
     st.loc.uPull = g.getUniformLocation(p, 'uPull[0]');
@@ -1665,6 +1670,9 @@ const GL = (function(){
     g.uniform1f(st.loc.uStageH, H);
     g.uniform1f(st.loc.uDpr, DPR);
     g.uniform1f(st.loc.uHappy, happyMix);
+    const belly = petById(S.cur).body.belly;
+    g.uniform4f(st.loc.uLifeBody, belly.c[0], belly.c[1], belly.r[0], belly.r[1]);
+    g.uniform1f(st.loc.uBreath, REAL_TOUCH[S.cur] ? brY : 0);
     g.uniform3fv(st.loc.uAO, DENT_SHADE.ao);
     g.uniform3fv(st.loc.uRim, DENT_SHADE.rim);
     g.uniform1f(st.loc.uContrast, DENT_SHADE.cont);
@@ -2295,7 +2303,12 @@ function pressStep(c, dt){
    Everything the eye reads as "being touched" lives in the shader's masked displacement
    field and the spring that drives it. */
 function leanStep(dt){ if(leanA !== 0 || leanX !== 0 || leanY !== 0){ leanA = 0; leanX = 0; leanY = 0; } }
-function breathStep(dt){ if(brX !== 0 || brY !== 0){ brX = 0; brY = 0; } }
+function breathStep(dt){
+  const rate = ({cat:0.43,dog:0.65,capybara:0.32,hamster:0.95})[S.cur] || 0;
+  breathT = (breathT + dt * rate * TAU) % TAU;
+  const target = rate ? (0.5 - 0.5*Math.cos(breathT)) * 0.022 * (1 - 0.65*Math.min(1,maxIntensity())) : 0;
+  brY = ease(brY,target,dt,0.12); brX = 0;
+}
 
 /* ============================ fur sheen from the stroke ============================ */
 /* the fur the fingers just passed over lies down and catches the light for a moment,
@@ -2303,6 +2316,7 @@ function breathStep(dt){ if(brX !== 0 || brY !== 0){ brX = 0; brY = 0; } }
 const combs = [];
 function pushComb(x, y, dx, dy, speed, k){
   const {u, v} = uvAt(x, y);
+  if(REAL_TOUCH[S.cur] && maskAtUV(S.cur,u,v) < 0.15) return;
   const s = VIEW.draw;
   const ang = Math.atan2(dy, dx);
   combs.push({
@@ -2317,18 +2331,18 @@ function decayCombs(dt){
   for(let i=combs.length-1;i>=0;i--){
     const k = combs[i];
     k.life += dt;
-    k.a *= Math.exp(-dt/0.26);
+    k.a *= Math.exp(-dt/0.42);
     if(k.a < 0.006) combs.splice(i,1);
   }
 }
 function drawCombs(g, s){
   if(!combs.length) return;
   g.save();
-  g.globalCompositeOperation = 'lighter';
+  g.globalCompositeOperation = 'soft-light';
   for(let i=0;i<combs.length;i++){
     const k = combs[i];
     const lx = (k.u - 0.5)*s, ly = (k.v - 0.5)*s;
-    const L = Math.max(6, k.len), Wd = L*0.34;
+    const L = Math.max(6, k.len), Wd = L*0.20;
     g.save();
     g.translate(lx, ly); g.rotate(k.ang); g.scale(L, Wd);
     const rg = g.createRadialGradient(0,0,0,0,0,1);
@@ -3430,6 +3444,12 @@ function frame(now){
     mixPos = Math.max(0, mixPos - dt*1.7);
   }
   happyMix = smooth01(mixPos);
+  // Brief relaxed expression pulses reuse the existing face photo, not a fake drawn eyelid.
+  if(REAL_TOUCH[S.cur] && !DBG.noHappy && !held && !dragging){
+    const cycle = ({cat:5700,dog:4300,capybara:7300,hamster:3900})[S.cur];
+    const t = now % cycle;
+    if(t < 420) happyMix = Math.max(happyMix, Math.sin(Math.PI*t/420)*0.34);
+  }
 
   let ambLv = 0;
   for(let i=0;i<contacts.length;i++){
@@ -3439,6 +3459,7 @@ function frame(now){
   }
   if(Snd.ambSet) Snd.ambSet(ambLv * (0.030 + 0.032*happyMix));
 
+  breathStep(dt);
   handStep(dt, now);
   drawPet();                       // WebGL: the photo, the hollow and the drawn-out fur
 
