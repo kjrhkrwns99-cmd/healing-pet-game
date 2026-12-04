@@ -418,6 +418,53 @@
     color:#fff; background:linear-gradient(135deg,#FFB08A,#F27795); box-shadow:0 8px 18px rgba(240,150,160,.3); cursor:pointer;
   }
   .rnote{font-size:9.5px; color:#B9A493; font-weight:700; line-height:1.55; margin:0;}
+
+/* V3: strawberry milk / marshmallow UI, no external assets */
+:root{--ink:#624453;--ink-soft:#896c7a;--pink:#f8a8c4;--pink-deep:#bd4d79;--shadow:0 5px 0 rgba(218,166,183,.15),0 8px 18px rgba(160,100,125,.09)}
+body{background:radial-gradient(circle at 12% 8%,#fff 0,transparent 28%),radial-gradient(circle at 92% 90%,#f4e8ff 0,transparent 38%),linear-gradient(145deg,#fff8ec,#ffeaf2 65%,#fff5ef)}
+#app{max-width:760px;margin:auto;gap:8px}
+header{gap:6px;padding:3px 2px}
+.brand b{font-size:19px;letter-spacing:-.8px;font-weight:900;color:#75495e}
+.brand b span{color:#d65e91}
+.brand i{font-size:10px;color:#896c7a;letter-spacing:0}
+.coin{background:#fff9e7;border:1.5px solid #f4dba8;color:#805d38;padding:6px 8px;box-shadow:0 3px 0 #eed9b7}
+.iconbtn{background:linear-gradient(#fff,#fff0f6);border:1.5px solid #f6d3e1;box-shadow:0 3px 0 #efd0dc;width:36px;height:36px}
+.tabs{gap:6px;padding:2px 0}
+.tab{border:1.5px solid #f3dce5;border-radius:19px;background:#fff9fc;box-shadow:0 3px 0 #f0dce5;padding:6px 2px 5px;color:#806271}
+.tab .te{font-size:23px;background:#fff0e8;border-radius:50%;width:33px;height:33px;display:grid;place-items:center}
+.tab:nth-child(2) .te{background:#fff0d4}
+.tab:nth-child(3) .te{background:#e6f4e8}
+.tab:nth-child(4) .te{background:#f2e7ff}
+.tab:nth-child(5) .te{background:#e5f3fc}
+.tab.on{border-color:#ed9cbb;background:#fff0f6;color:#9d3966;box-shadow:0 3px 0 #eab1c7;transform:translateY(-1px)}
+.tab.on .tbar i{background:#e783aa}
+.stage{border-radius:30px;box-shadow:0 0 0 2px #fff,0 0 0 4px #f4d3df,0 8px 20px #b98b9a33}
+.bubble{border:1px solid #f3d1e0;color:#795266;border-radius:22px;top:48px}
+.bubble::after{background:#fff8fc}
+.handtoggle{background:#fff9f4;border:1px solid #fff;color:#795266}
+.handtoggle.on{background:#fff1f7;color:#a83f6c}
+.meters{border:1.5px solid #f5d6e2;border-radius:23px;padding:9px 12px;background:linear-gradient(145deg,#fff,#fff8fc)}
+.mrow .l #petLabel{color:#704659;font-size:13px;margin-left:0}
+.mrow .l #lvName{background:#fce4ee;padding:3px 8px;border-radius:99px;color:#a43e69}
+.bar{height:11px;background:#f8e2ec;margin:8px 0 6px}
+.bar i{background:linear-gradient(90deg,#ffbfac,#f59abd,#d9b4f4)}
+.stats{justify-content:space-between;gap:4px;color:#896c7a}
+.stats>div{background:#fff0f6;border-radius:9px;padding:3px 5px;white-space:nowrap}
+.actions{gap:8px}
+.act{border:1.5px solid #f2d5df;border-radius:21px;padding:8px 10px;background:linear-gradient(145deg,#fffdf7,#fff0e9);box-shadow:0 3px 0 #eed0d8}
+.act[data-act="toy"]{background:linear-gradient(145deg,#f8fffb,#e9f7ef);border-color:#cce8d9;box-shadow:0 3px 0 #d2e9df}
+.act[data-act="bonus2x"]{background:linear-gradient(145deg,#fffafd,#fce5f0);border-color:#efc6da;box-shadow:0 3px 0 #efc6da}
+.act[data-act="bonusgift"]{background:linear-gradient(145deg,#fcfaff,#f0e6ff);border-color:#dfd0f3;box-shadow:0 3px 0 #e0d1f1}
+.act .ai{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:13px;background:#ffffffbd;font-size:22px;filter:none}
+.act .at b{font-size:12px;color:#704659}
+.act .at small{color:#896c7a}
+.act:active,.iconbtn:active,.tab:active{transform:translateY(2px) scale(.98);box-shadow:none}
+.hint .card,.rankcard,.infocard,.bonuscard{border:2px solid #f4d1df;border-radius:26px;background:#fffafd}
+button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
+@media(max-width:390px){.brand b{font-size:15px}.brand i{font-size:9px}.hud{gap:3px}.iconbtn{width:30px;height:34px}.coin{padding:5px;gap:2px}.coin b{min-width:20px}.act{padding:6px}.act .ai{width:28px;height:28px;flex-basis:28px}.act .at small{font-size:9px}}
+@media(max-height:680px){#app{gap:6px}.tab .te{width:27px;height:27px;font-size:19px}.tab{padding:3px 2px}.meters{padding:6px 10px}.act{padding:5px 8px}.act .ai{height:28px;width:28px;flex-basis:28px}}
+@media(prefers-reduced-motion:reduce){.tab,.act,.iconbtn,.bubble,.bar i{transition:none}.hint .hand{animation:none}}
+
 </style>
 </head>
 <body>
@@ -425,7 +472,7 @@
   <header>
     <div class="brand">
       <b>몽글<span>몽글</span> 힐링 펫</b>
-      <i>진짜 동물의 살결을 손끝으로</i>
+      <i>오늘도 함께 몽글몽글 ♡</i>
     </div>
     <div class="hud">
       <div class="coin"><em>🪙</em><b id="coinNum">0</b></div>
@@ -479,7 +526,7 @@
       </div>
       <input type="file" id="peFile" accept="image/*" hidden>
     </div>
-    <div class="hint" id="hint"><div class="card"><span class="hand">🖐️</span><span class="htxt">볼을 꼬집어 쭈욱 당겨 보세요<br>놓으면 말랑탱글 출렁이며 돌아와요<em>📷 내 사진도 모찌가 돼요</em></span></div></div>
+    <div class="hint" id="hint"><div class="card"><span class="hand">🖐️</span><span class="htxt">손끝으로 살살 쓰다듬어 주세요<br>우리 조금씩 친해져요 ♡<em>📷 내 사진도 모찌가 돼요</em></span></div></div>
   </main>
 
   <section class="meters">
@@ -517,7 +564,7 @@
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.0.7 · v10 모찌볼 · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.0.8 · 몽글 UI · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장돼요. 🏆 랭킹에 참여하면 닉네임과 하트 점수만 서버로 전송돼요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
