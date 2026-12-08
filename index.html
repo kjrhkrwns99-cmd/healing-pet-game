@@ -599,7 +599,7 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.1.0 · 포근한 펫 다이어리 · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.1.1 · 포근한 펫 다이어리 · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장돼요. 🏆 랭킹에 참여하면 닉네임과 하트 점수만 서버로 전송돼요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
@@ -4736,6 +4736,78 @@ const Rank = (function () {
   if (closeBtn) closeBtn.addEventListener('click', hide);
   modal.addEventListener('click', function (e) { if (e.target === modal) hide(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+})();
+</script>
+<script>
+/* ===== 유입 출처 카운터 (배포 패키지 추가분, 게임 로직과 분리) =====
+   ?from=mango 또는 ?utm_source=mango 로 들어온 방문을 Firebase에 한 번씩 기록한다.
+   · 출처 키는 영문 소문자·숫자·_·- 만 남겨 24자로 자른다
+   · 같은 탭 세션에서 같은 출처는 한 번만 센다 (새로고침 중복 방지)
+   · 저장 위치: /visits/sources/{출처} = {count, first, last}
+                /visits/daily/{YYYY-MM-DD}/{출처} = 그날 방문 수
+   · 실패해도 게임에는 아무 영향이 없다 */
+(function () {
+  'use strict';
+  try {
+    var DB = 'https://healing-pet-ranking-default-rtdb.asia-southeast1.firebasedatabase.app';
+    var SKEY = 'monggle_visit_sent_';
+    var qs = location.search || '';
+    var raw = '';
+    try {
+      var p = new URLSearchParams(qs);
+      raw = p.get('from') || p.get('utm_source') || '';
+    } catch (e1) {
+      var m = /[?&](?:from|utm_source)=([^&#]*)/.exec(qs);
+      if (m) { try { raw = decodeURIComponent(m[1]); } catch (e2) { raw = m[1]; } }
+    }
+    var src = String(raw).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+    if (!src) return;
+
+    try {
+      if (sessionStorage.getItem(SKEY + src)) return;
+      sessionStorage.setItem(SKEY + src, '1');
+    } catch (e3) {}
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function today() {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+    function getJSON(url) {
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) return { ok: false };
+        return r.json().then(function (v) { return { ok: true, v: v }; }, function () { return { ok: false }; });
+      }, function () { return { ok: false }; });
+    }
+    function putJSON(url, body) {
+      return fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        cache: 'no-store',
+        keepalive: true
+      }).then(function (r) { return r.ok; }, function () { return false; });
+    }
+
+    var now = Date.now();
+    var base = DB + '/visits/sources/' + src;
+    getJSON(base + '.json').then(function (res) {
+      if (!res.ok) return false;                      /* 읽지 못하면 덮어쓰지 않는다 */
+      var o = (res.v && typeof res.v === 'object') ? res.v : {};
+      var n = (typeof o.count === 'number' && isFinite(o.count)) ? Math.floor(o.count) : 0;
+      var body = { count: n + 1, last: now };
+      if (!o.first) body.first = (typeof o.first === 'number' && isFinite(o.first)) ? o.first : now;
+      return putJSON(base + '.json', body);
+    }).then(function (ok) {
+      if (!ok) return;
+      var durl = DB + '/visits/daily/' + today() + '/' + src + '.json';
+      return getJSON(durl).then(function (res) {
+        if (!res.ok) return;
+        var n = (typeof res.v === 'number' && isFinite(res.v)) ? Math.floor(res.v) : 0;
+        return putJSON(durl, n + 1);
+      });
+    }).catch(function () { /* 집계 실패는 조용히 넘어간다 */ });
+  } catch (e) {}
 })();
 </script>
 </body>
