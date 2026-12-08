@@ -185,3 +185,14 @@ LD_LIBRARY_PATH=/workspace/tmp/sysroot/usr/lib/x86_64-linux-gnu \
 - 검증용 훅: `__petgame.fingers()`(손가락별 각도·amp·wave 속도) 와 `__petgame.fingerPose(amp, phase)`(자세 고정).
 - 서비스워커 캐시 `healing-pet-v1.0.7`.
 
+## 6.8 📊 유입 출처 카운터 (v1.1.1, 2026-12-08)
+
+- `?from=mango`, `?utm_source=mango` 처럼 들어온 방문을 Firebase에 기록합니다. 게임 로직과 분리된 마지막 `<script>` 한 덩어리이고, 실패해도 게임에는 영향이 없습니다.
+- 출처 키: 소문자로 바꾼 뒤 영문·숫자·`_`·`-`만 남겨 24자로 자릅니다. 파라미터가 없으면 아무것도 기록하지 않습니다.
+- 같은 탭 세션에서 같은 출처는 한 번만 셉니다(`sessionStorage` 중복 방지). 새 탭·새 방문은 다시 셉니다.
+- 저장 위치 (Realtime Database, `healing-pet-ranking`):
+  - `/visits/sources/{출처}` = `{count, first, last}` — 누적 방문 수·첫 방문·마지막 방문(ms)
+  - `/visits/daily/{YYYY-MM-DD}/{출처}` = 그날 방문 수
+- 조회 예: `https://healing-pet-ranking-default-rtdb.asia-southeast1.firebasedatabase.app/visits/sources.json`, `/visits/daily/2026-12-08.json`
+- 보안 규칙에 `visits` 노드를 추가했습니다(읽기 공개, 쓰기는 `count`·`last` 모양 검증). `scores`·`snow_village` 규칙은 그대로입니다.
+- 검증(2026-12-08): 라이브 `?from=mango` 접속 → 콘솔 에러 0, `/visits/sources/mango` `{count:1,...}` 기록, 새로고침·파라미터 없는 방문은 기록 없음. 서비스워커 캐시 `healing-pet-v1.1.1`.
