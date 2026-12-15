@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#FDF8EE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="healing-pet-release" content="soft-touch-20261216">
 <title>몽글몽글 힐링 펫</title>
 
 <!-- ===================== PWA / 스토어 메타 (배포 패키지 추가분) ===================== -->
@@ -499,6 +500,93 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
 @media(max-height:680px){.pet-dialogue{min-height:36px;padding:2px 8px}.dialogue-avatar{width:28px;height:28px;flex-basis:28px}.dialogue-avatar svg{width:26px;height:26px}.act .ai{width:26px;height:26px;flex-basis:26px;font-size:18px}.act{padding:3px 2px}.meters{padding:5px 9px}.stats>div{padding:2px}.bar{margin:5px 0}}
 @media(max-height:460px) and (orientation:landscape){#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,35%);grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px}header{grid-column:1/-1}.tabs{grid-column:1/-1}.stage{grid-column:1;grid-row:3/5}.pet-dialogue{grid-column:2;grid-row:3;align-self:start}.meters{grid-column:2;grid-row:3;align-self:end}.actions{grid-column:2;grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr))}.act{flex-direction:row}.act .at small{font-size:8px}}
 
+/* Hearth palette: warm paper, pine, clay. The photo keeps the largest area. */
+:root{--ink:#372e26;--ink-soft:#746350;--accent:#426551;--pink-deep:#ab5849;--studio:#fffaf1;--shadow:0 2px 4px #40301a09}
+body{background:radial-gradient(ellipse at 50% 35%,#faf4e8 0%,#ede3d2 70%);color:var(--ink);font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif}
+button{color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #307c68;outline-offset:2px}
+#app{background:var(--studio);padding:max(12px,env(safe-area-inset-top)) 16px max(15px,env(safe-area-inset-bottom));max-width:620px;gap:10px}
+header{padding:0;gap:2px;flex:none}
+.brand{display:flex;flex-direction:row;align-items:center;gap:6px;color:var(--accent);white-space:nowrap}
+.brand svg{transform:rotate(-14deg)}
+.brand b{font-size:clamp(17px,5vw,22px);font-weight:900;letter-spacing:-1.05px;color:var(--accent)}
+.brand i{font-size:11px;color:#8a7762;letter-spacing:-.3px;font-weight:700}
+.hud{gap:1px}
+.coin{padding:4px 8px 4px 5px;margin-right:3px;background:#f8ebcf;box-shadow:none;border:0;gap:4px;font-size:12px}
+.coin b{min-width:0}
+.coin em{display:grid;place-items:center}
+.iconbtn,.iconbtn.off{border:0;box-shadow:none;background:none;width:36px;height:39px;color:#415747;opacity:1}
+.iconbtn.off{color:#8c7d6f}
+.tabs{gap:5px;flex:none;padding:0}
+.tab,.tab.on,.tab[data-id="custom"].on{min-width:0;gap:6px;padding:3px 0 1px;box-shadow:none;background:none;border:none;color:#857462;font-size:11.5px;letter-spacing:-.25px;transform:none}
+.tab.on{color:#325f47;font-weight:900}
+.tab .tbar{display:none}
+.tab .te,.tab[data-id="custom"] .te{width:45px;height:45px;overflow:hidden;background:#f2ecdf;border-radius:50%;color:#977e61;box-shadow:inset 0 0 0 1px #e7dac7;outline:2px solid transparent;outline-offset:2px}
+.tab .te img{width:100%;height:100%;display:block;object-fit:cover;transform-origin:center 0;transform:scale(1.55) translateY(-3%)}
+.tab[data-id="cat"] .te img{transform:scale(1.6) translate(3%,-2%)}
+.tab[data-id="hamster"] .te img{transform:scale(1.55) translateY(-7%)}
+.tab .te svg{width:23px;height:23px;filter:none}
+.tab.on .te{transform:none;outline-color:#5d8a6c}
+.tab .dot{right:11%;background:#cc7650}
+.stage{box-shadow:inset 0 0 0 1px #f0ebdf;isolation:isolate;border-radius:26px;min-height:0}
+.vignette{box-shadow:inset 0 0 0 1px #6c442017,inset 0 -16px 30px #77532b0a}
+.glow{background:radial-gradient(ellipse at 20% 0%,#fff9cc24,transparent 65%)}
+.hint,.combo,.flash{display:none}
+.handtoggle,.handtoggle.on,#focusToggle,#photoBtn{position:absolute;z-index:8;color:#513c2b;font:700 12px/1.15 inherit;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px;padding:0 11px;height:34px;border:1px solid #fff8e6a1;box-shadow:0 2px 6px #5632190b;border-radius:18px;background:#fff9eecc;backdrop-filter:blur(8px);opacity:1;display:flex;align-items:center;gap:5px;top:11px;transition:opacity .28s ease}
+#focusToggle{right:11px}
+#photoBtn{display:none}
+#photoBtn.show{display:flex}
+#app.custom #focusToggle{display:none}
+.stage.greeting .handtoggle,.stage.greeting #focusToggle{opacity:.4}
+#app.focus .tabs,#app.focus .meters,#app.focus .actions,#app.focus .coin{display:none}
+#app.focus .stage{border-radius:32px}
+#app.focus .toast,.toast{background:#433829ed;color:#fff8ef;font-size:12px;bottom:12%;max-width:90vw;white-space:normal;text-align:center}
+.pet-dialogue{padding:0 7px 0 3px;border:none;box-shadow:none;gap:9px;min-height:43px;background:none;color:#493a2c;flex:none}
+.dialogue-avatar{background:#f5ead9;width:37px;height:37px;flex-basis:37px}
+.dialogue-avatar svg{width:34px;height:34px}
+.dialogue-label{color:var(--accent);font-weight:800;font-size:11.5px;letter-spacing:-.15px;margin-bottom:3px}
+.pet-dialogue .bubble,.pet-dialogue .bubble.show{font-weight:500;font-size:13px;letter-spacing:-.45px;color:#514333;line-height:1.4}
+.dialogue-heart{display:grid;place-items:center}
+.meters{flex:none;border:none;background:#f5f0e3;border-radius:16px;box-shadow:none;padding:9px 13px}
+.mrow .l #petLabel{font-size:12px;color:#484232}
+.mrow .l #petLabel::before{content:none}
+.mrow .l #lvName{color:#487355;background:none;font-size:11px;padding:0;margin-left:0}
+.mrow .r{font-size:11px;color:#4e7055}
+.bar{height:5px;background:#e7dfcd;margin:5px 0 6px;border:none}
+.bar i{background:linear-gradient(90deg,#719777,#8db397)}
+.bar .ticks{display:none}
+.stats{gap:1px;color:#75624d;align-items:center;line-height:1.36}
+.stats>div{border:0;border-radius:0;background:none;padding:0;font-size:10.5px;font-weight:500;text-align:center}
+.stats>div+div{border-left:1px solid #e2d6c2}
+.stats b{font-weight:800;color:#534731}
+.actions{gap:6px;flex:none}
+.act[data-act],.act.free{gap:4px;border:0;background:#f9eddf;box-shadow:none;padding:8px 0 9px;min-height:71px;border-radius:17px}
+.act[data-act="toy"]{background:#e5f0e6}
+.act[data-act="bonus2x"]{background:#fbe7e3}
+.act[data-act="bonusgift"]{background:#f0ebf8}
+.act .ai{width:25px;height:25px;flex-basis:25px;background:none;color:#795538}
+.act[data-act="toy"] .ai{color:#336951}
+.act[data-act="bonus2x"] .ai{color:#ad5345}
+.act[data-act="bonusgift"] .ai{color:#78599c}
+.act .at{gap:3px}
+.act .at b{font-size:12px;font-weight:800;color:#4d4035;line-height:1.25}
+.act .at small,.act.free .at small{font-size:10px;font-weight:500;color:#645648;letter-spacing:-.35px}
+.infocard,.bonuscard{border:0;background:#fffaf1;color:#56432e}
+.infocard .itxt,.infocard .ihead b,.infocard .iver{color:#594f41}
+@media(max-width:374px){#app{padding-left:10px;padding-right:10px}.brand i{display:none}.iconbtn,.iconbtn.off{width:32px}.tab .te,.tab[data-id="custom"] .te{width:39px;height:39px}.dialogue-heart{display:none}.act .at b{font-size:11px}.act .at small,.act.free .at small{font-size:9px}}
+@media(max-height:750px){#app{gap:7px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}.tab .te,.tab[data-id="custom"] .te{width:36px;height:36px}.tab{font-size:10px;gap:4px}.act[data-act]{min-height:58px;gap:2px;padding:4px 0 6px}.act .ai{width:21px;height:21px;flex-basis:21px}.act .ai svg{height:21px}.meters{padding:6px 10px}.stats>div{font-size:10px}.pet-dialogue{min-height:36px}.pet-dialogue .bubble,.pet-dialogue .bubble.show{font-size:12px}}
+@media(max-height:600px){.meters .stats{display:none}.meters{padding:4px 10px}.bar{margin:3px 0}.tab .te,.tab[data-id="custom"] .te{width:29px;height:29px}}
+@media(min-width:860px) and (min-height:560px){#app{max-width:min(1040px,98vw);padding:24px;display:grid;align-content:center;grid-template-columns:minmax(0,1fr) minmax(315px,37%);grid-template-rows:auto 1fr auto auto auto auto 1fr;gap:18px 22px}header{grid-column:1/-1}.tabs{grid-column:2;grid-row:3}.stage{grid-column:1;grid-row:2/-1}.pet-dialogue{grid-column:2;grid-row:4}.meters{grid-column:2;grid-row:5}.actions{grid-column:2;grid-row:6}#app.focus .stage{grid-column:1/-1;grid-row:2/7}#app.focus .pet-dialogue{grid-column:1/-1;grid-row:7;justify-self:center}}
+@media(max-height:559px) and (orientation:landscape){#app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,41%);grid-template-rows:37px auto minmax(0,1fr) auto auto;gap:6px 10px;padding:5px 11px}header{grid-column:1/-1;grid-row:1}.tabs{grid-column:2;grid-row:2}.stage{grid-column:1;grid-row:2/-1}.pet-dialogue{grid-column:2;grid-row:3;align-self:center}.meters{grid-column:2;grid-row:4}.actions{grid-column:2;grid-row:5}.dialogue-heart{display:none}.act .at small,.act.free .at small{font-size:8px}.act .at b{font-size:10px}.tab .te,.tab[data-id="custom"] .te{width:28px;height:28px}.tab .tl{font-size:10px}#app.focus .stage{grid-column:1/-1;grid-row:2/5}#app.focus .pet-dialogue{grid-column:1/-1;grid-row:5;justify-self:center}}
+.tab.on::after{display:none}
+
+
+/* Preserve the public leaderboard entry alongside both touch controls. */
+#rankBtn{color:#8c672f}
+header .hud{gap:3px;flex-shrink:0}
+@media(max-width:390px){header .brand i{display:none}header .brand{gap:3px}header .brand b{font-size:clamp(15px,4.5vw,19px)}header .brand svg{width:21px}header .hud{gap:2px}header .iconbtn{width:33px}}
+@media(max-width:340px){header .brand svg{width:17px}header .iconbtn{width:30px}header .coin{gap:2px;margin-right:0;padding-inline:4px}}
+
 </style>
 </head>
 <body>
@@ -526,6 +614,7 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
     <canvas id="fx"></canvas>
     
     <button class="handtoggle on" id="handToggle" aria-label="두 손 쓰다듬기"><span class="ic">👐</span>두 손 <span class="st" id="handSt">ON</span></button>
+    <button id="focusToggle" aria-pressed="false">가까이</button>
     <div class="combo" id="combo">💗 연속 <b id="comboNum">0</b></div>
     <div class="dblbadge" id="dblBadge">애정도 ×2 · <b id="dblLeft">60</b>초</div>
     <button id="photoBtn" aria-label="내 사진 바꾸기">📷 사진 바꾸기</button>
@@ -563,7 +652,7 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
     <div class="hint" id="hint"><div class="card"><span class="hand">🖐️</span><span class="htxt">손끝으로 살살 쓰다듬어 주세요<br>우리 조금씩 친해져요 ♡<em>📷 내 사진도 모찌가 돼요</em></span></div></div>
   </main>
 
-  <div class="pet-dialogue"><span class="dialogue-avatar" id="dialogueAvatar" aria-hidden="true">♡</span><div class="dialogue-copy"><span class="dialogue-label">우리의 작은 대화</span><div class="bubble" id="bubble" role="status">오늘도 함께 있어요 ♡</div></div><span class="dialogue-heart" aria-hidden="true">♡</span></div>
+  <div class="pet-dialogue"><span class="dialogue-avatar" id="dialogueAvatar" aria-hidden="true">♡</span><div class="dialogue-copy"><span class="dialogue-label" id="zoneLabel">우리의 작은 대화</span><div class="bubble" id="bubble" role="status">오늘도 함께 있어요 ♡</div></div><span id="pulseGlyph" class="dialogue-heart" aria-hidden="true">♡</span></div>
   <section class="meters">
     <div class="mrow">
       <div class="l"><span id="petLabel">고양이</span><i class="sep">·</i><span id="lvName">낯가림</span></div>
@@ -578,10 +667,10 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
   </section>
 
   <section class="actions">
-    <button class="act" data-act="treat"><span class="ai">🍬</span><span class="at"><b>간식 주기</b><small>30 🪙 · 애정 +8</small></span></button>
-    <button class="act" data-act="toy"><span class="ai">🧶</span><span class="at"><b>같이 놀기</b><small>50 🪙 · 애정 +16</small></span></button>
-    <button class="act free" data-act="bonus2x"><span class="ai">💖</span><span class="at"><b>애정도 2배</b><small>무료 60초 부스트</small></span></button>
-    <button class="act free" data-act="bonusgift"><span class="ai">🍰</span><span class="at"><b>특별 간식</b><small>무료 보너스 +45 애정</small></span></button>
+    <button class="act" data-act="treat"><span class="ai">🍬</span><span class="at"><b>간식 주기</b><small>30코인 · +8</small></span></button>
+    <button class="act" data-act="toy"><span class="ai">🧶</span><span class="at"><b>같이 놀기</b><small>50코인 · +16</small></span></button>
+    <button class="act free" data-act="bonus2x"><span class="ai">💖</span><span class="at"><b>애정도 2배</b><small>무료 · 60초</small></span></button>
+    <button class="act free" data-act="bonusgift"><span class="ai">🍰</span><span class="at"><b>특별 간식</b><small>무료 · +45</small></span></button>
   </section>
 </div>
 
@@ -599,9 +688,11 @@ button:focus-visible{outline:3px solid #b95583;outline-offset:2px}
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.1.1 · 포근한 펫 다이어리 · 🏆 랭킹 · 🖐️ 손가락 마디 · 웹앱(PWA) · 오프라인 플레이 지원</p>
+    <p class="iver">v1.2.0 · 말캉한 손길 · 🏆 랭킹 · 웹앱(PWA) · 오프라인 플레이</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장돼요. 🏆 랭킹에 참여하면 닉네임과 하트 점수만 서버로 전송돼요.</p>
+    <p class="itxt">볼에서 턱까지 천천히 문지르면 손가락 마디가 따라 움직여요. 손을 떼면 눌린 자리가 부드럽게 돌아와요. 왼쪽 위 버튼으로 한 손·두 손·손 숨김을 바꿔 보세요.</p>
+    <p class="itxt">손끝 진동은 지원되는 기기에서만 작동해요. 위쪽의 휴대전화 버튼으로 켜고 끌 수 있어요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
     <p class="ifoot">© 2026 몽글몽글 힐링 펫</p>
   </div>
@@ -860,7 +951,7 @@ function defaultState(){
   const pets = {};
   PETS.forEach(p => pets[p.id] = newPet());
   return {v:7, coin:140, cur:'cat', pets, sound:true, haptic:true,
-          doubleUntil:0, seenHint:false, bonusCount:0, assist:true};
+          doubleUntil:0, seenHint:false, bonusCount:0, assist:true, bare:false};
 }
 function readSave(key){
   try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
@@ -879,6 +970,7 @@ function load(){
   base.seenHint = !!s.seenHint;
   base.bonusCount = s.bonusCount || s.adCount || 0;
   base.assist = s.assist !== false;
+  base.bare = s.bare === true;
   PETS.forEach(p=>{
     const q = s.pets && s.pets[p.id];
     if(q) base.pets[p.id] = {aff:q.aff||0, rubs:q.rubs||0, hearts:q.hearts||0};
@@ -1201,44 +1293,27 @@ Object.assign(Snd, {
 /* ============================ haptics ============================ */
 /* ============================ haptics ============================ */
 const Hap = {
-  on: S.haptic !== false, last:0, purrT:0, count:0,
-  ok(){ return this.on && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; },
-  tick(ms, gap){
-    if(!this.ok()) return;
-    const now = performance.now();
-    if(now - this.last < (gap || 100)) return;
-    this.last = now; this.count++;
-    try{ navigator.vibrate(Math.max(4, Math.min(14, Math.round(ms)))); }catch(e){}
+  on:S.haptic!==false, last:-1e9, count:0, engaged:false,
+  supported(){return typeof navigator.vibrate==='function'},
+  ok(){return this.on&&this.engaged&&this.supported()&&!document.hidden},
+  touchStart(){this.engaged=this.on&&this.supported();return this.tick(12)},
+  tick(ms,gap=205){
+    if(!this.ok())return false;
+    const now=performance.now();
+    if(now-this.last<Math.max(205,gap||0))return false;
+    this.last=now;
+    try{
+      const ok=navigator.vibrate(clip(Math.round(ms),4,14));if(ok!==false)this.count++;
+      return ok!==false;
+    }catch(e){return false}
   },
-  purr(){
-    if(!this.ok()) return;
-    const now = performance.now();
-    if(now - this.purrT < 1500) return;
-    this.purrT = now;
-    try{ navigator.vibrate([11, 40, 11, 40, 16]); }catch(e){}
-  },
-  off(){ try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){} }
+  tap(){return this.tick(12)}, graze(ms){return this.tick(ms,245)},
+  touch(ms,gap){return this.tick(ms,gap)},purr(){return this.tick(8,700)},
+  off(){
+    if(this.engaged&&this.supported()){try{navigator.vibrate(0)}catch(e){}}
+    this.engaged=false;
+  }
 };
-/* ============================ haptics v6 ============================ */
-/* A real hand under the fingertip: one firm tap as it lands, a fine graze rhythm
-   while it strokes, and a low purr when the pet is truly happy. */
-Object.assign(Hap, {
-  lastGraze:0,
-  tap(){
-    if(!this.ok()) return;
-    this.last = performance.now();
-    try{ navigator.vibrate(18); }catch(e){}
-  },
-  graze(ms){
-    if(!this.ok()) return;
-    const now = performance.now();
-    if(now - this.lastGraze < 96) return;
-    this.lastGraze = now;
-    try{ navigator.vibrate(Math.max(3, Math.min(8, Math.round(ms)))); }catch(e){}
-  },
-  touch(ms, gap){ this.tick(ms, gap); }
-});
-
 
 
 
@@ -1286,7 +1361,7 @@ let bubbleT = null;
 function say(text, ms){
   bubble.textContent = text;
   const avatar = document.getElementById('dialogueAvatar');
-  if(avatar) avatar.innerHTML = PET_TAB_ART[S.cur] || '♡';
+  if(avatar && avatar.dataset.id!==S.cur){avatar.dataset.id=S.cur;avatar.innerHTML = PET_TAB_ART[S.cur] || '♡';}
   bubble.classList.add('show');
   clearTimeout(bubbleT);
   bubbleT = setTimeout(()=> bubble.classList.remove('show'), ms || 2600);
@@ -1335,11 +1410,12 @@ function layoutStage(){
   /* a built-in animal photo is cropped to fill the stage; a user's own photo is fitted so
      the whole picture is visible while it is being kneaded */
   const own = (S.cur === 'custom');
-  const s = own ? Math.min(W*0.96, H*0.80) : Math.min(W*1.30, H*0.92);
+  const close=!own&&$('app').classList.contains('focus');
+  const s = own ? Math.min(W*.96,H*.80) : close?Math.min(W*1.79,H*1.22):Math.min(W*1.32,H*.94);
   VIEW.s = s;
   VIEW.draw = s * (own ? 0.94 : VIEW.os);
   VIEW.cx = W/2;
-  VIEW.cy = H*0.52;
+  VIEW.cy = close? Math.min(H*.592,VIEW.draw*.5+H*.035):H*.52;
   VIEW.x0 = VIEW.cx - VIEW.draw/2;
   VIEW.y0 = VIEW.cy - VIEW.draw/2;
 }
@@ -1389,7 +1465,7 @@ function pxOf(u, v){
    animals get a mask generated from their own part ellipses (head / cheeks / belly, minus
    the eyes and muzzle); a user's own photo gets the mask they paint with the brush. */
 
-const DENT_R_MAX = 3;
+const DENT_R_MAX = 5;
 const SHIELD_N = 4;
 
 /* Warm occlusion: the darkening is a per-channel tint of the photo's own colour, never a
@@ -1426,14 +1502,19 @@ const GL = (function(){
     'uniform sampler2D uMask;',    // softness weight: red = how much this pixel may give
     'uniform float uMaskOn;',
     'uniform float uHappy;',
+    "uniform vec4 uHead;",
+    "uniform vec4 uTouch;",
+    "uniform vec4 uEars;",
+    "uniform vec2 uEarPad;",
+
     'uniform vec4 uLifeBody;',
     'uniform float uBreath;',
     'uniform vec3  uPhoto;',      // photo origin (stage px) + photo side (stage px)
     'uniform float uStageH;',     // stage height in CSS px
     'uniform float uDpr;',
-    'uniform vec4  uDent[3];',    // u, v, radius, press
-    'uniform vec4  uDrag[3];',    // unit du, unit dv, amount, -
-    'uniform vec4  uPull[3];',    // content shift du, dv, reach, active
+    'uniform vec4  uDent[5];',    // u, v, radius, press
+    'uniform vec4  uDrag[5];',    // unit du, unit dv, amount, -
+    'uniform vec4  uPull[5];',    // content shift du, dv, reach, active
     'uniform vec4  uShield[4];',  // island centre u, v, rx, ry
     'uniform vec4  uShieldO[4];', // rigid offset du, dv, weight, -
     '',
@@ -1466,6 +1547,30 @@ const GL = (function(){
     'void main(){',
     '  vec2 frag = vec2(gl_FragCoord.x, uStageH * uDpr - gl_FragCoord.y) / uDpr;',
     '  vec2 uv = (frag - uPhoto.xy) / uPhoto.z;',
+    "  // Move the actual fur texture: rotate a weighted head island, tip the",
+    "  // contacted ear, broaden the breathing ribcage. The backdrop stays anchored.",
+    "  if(uHead.z>0.0){",
+    "    vec2 delta=uv-uHead.xy;",
+    "    float ht=1.0-smoothstep(.72,1.44,length(delta/uHead.zw));",
+    "    float a=uTouch.z*ht;",
+    "    vec2 local=delta-uTouch.xy*ht;",
+    "    uv += mat2(cos(a),-sin(a),sin(a),cos(a))*local-delta;",
+    "    vec2 earUV=vec2(.108,.143);",
+    "    float eL=1.0-smoothstep(.13,1.0,length((uv-uEars.xy)/earUV));",
+    "    float eR=1.0-smoothstep(.13,1.0,length((uv-uEars.zw)/earUV));",
+    "    uv+=vec2((eL*uEarPad.x-eR*uEarPad.y)*.64,-eL*uEarPad.x-eR*uEarPad.y);",
+    "    vec2 chest=uv-uLifeBody.xy;",
+    "    float cw=1.0-smoothstep(.32,1.3,length(chest/(uLifeBody.zw*vec2(1.57,1.66))));",
+    "    uv-=vec2(chest.x*.72*uBreath+uTouch.w,chest.y*.54*uBreath-.085*uBreath)*cw;",
+    "    // Eyelids close by compressing the visible eye, not by fading the",
+    "    // entire background into the alternate photo.",
+    "    for(int j=0;j<2;j++){",
+    "      vec4 eye=uShield[j];",
+    "      vec2 ev=(uv-eye.xy)/max(eye.zw,vec2(.0001));",
+    "      float w=1.0-smoothstep(.50,1.84,length(ev));",
+    "      uv.y+=(uv.y-eye.y)*w*(.40-abs(uHappy-.5)*.8);",
+    "    }",
+    "  }",
     '  float mw = 1.0;',
     '  if(uMaskOn > 0.5){',
     '    float mv = texture2D(uMask, clamp(uv, 0.0, 1.0)).r;',
@@ -1478,13 +1583,13 @@ const GL = (function(){
     '  vec3 glow = vec3(0.0);',
     '  float stretch = 0.0;',
     '',
-    '  for(int i = 0; i < 3; i++){',
+    '  for(int i = 0; i < 5; i++){',
     /* ---------- 1. the pad sinking into the fur ---------- */
     '    vec4 D = uDent[i];',
     '    float p = D.w * mw;',
     '    vec2 d = uv - D.xy;',
     '    float rr = length(d);',
-    '    if(p > 0.0015){',
+    '    if(abs(p) > 0.0015){',
     '      float ang = atan(d.y, d.x);',
     '      float wob = 1.0 - WOBBLE*(0.5 + 0.5*(0.60*sin(3.0*ang + 1.7) + 0.40*sin(5.0*ang + 0.4)));',
     '      float dn = rr / (D.z * wob);',
@@ -1493,9 +1598,14 @@ const GL = (function(){
     '        float t = max(1.0 - dn*dn, 1e-6);',
     '        float h = pow(t, EXP);',
     '        float bowl = mix(smoothstep(1.0, 0.0, dn), h, CORE);',
-    '        pressOff -= dir * (CONV * dn * bowl * p);',
+    '        if(uHead.z > 0.0){',
+    '          float softCore=1.0-smoothstep(.03,1.0,dn);',
+    '          float rim=sin(dn*3.14159265)*(1.0-dn);',
+    '          pressOff += d * ((.68*softCore-.12*rim)*p);',
+    '          pressOff += vec2(.08*dir.x,-.54)*(D.z*softCore*softCore*p);',
+    '        } else pressOff -= dir * (CONV * dn * bowl * p);',
     '        pressOff -= uDrag[i].xy * (bowl * p * DRAGK);',
-    '        dark += uAO * (bowl * p);',
+    '        dark += uAO * (bowl * max(0.0,p));',
     '        float dirw = dot(dir, LIGHT2);',
     '        float rimw = smoothstep(0.10, 1.0, dn);',
     '        dark += uRim * (max(0.0, dirw) * rimw * rimw * p);',
@@ -1540,7 +1650,7 @@ const GL = (function(){
     '  dark = min(dark, vec3(0.145));',
     '  glow = min(glow, vec3(0.055));',
     '',
-    '  vec2 off = pressOff + pullOff;',
+    '  vec2 off = pressOff * min(1.0, .044/max(1e-6,length(pressOff))) + pullOff;',
     '  vec2 body = (uv - uLifeBody.xy) / max(uLifeBody.zw, vec2(0.001));',
     '  float breathMask = pow(max(0.0, 1.0 - dot(body,body)), 2.0) * mw;',
     '  off -= (uv - uLifeBody.xy) * uBreath * breathMask;',
@@ -1548,7 +1658,7 @@ const GL = (function(){
     '  vec4 c0 = texture2D(uTex0, suv);',
     '  if(uHappy > 0.001){',
     '    vec4 hh = texture2D(uTex1, suv);',
-    '    c0.rgb = mix(c0.rgb, hh.rgb, hh.a * uHappy);',
+    '    float eyeDist=length((suv-uHead.xy)/max(uHead.zw,vec2(.01))); float face=1.0-smoothstep(.65,1.02,eyeDist); c0.rgb = mix(c0.rgb, hh.rgb, hh.a * smoothstep(.25,.75,uHappy) * face);',
     '  }',
     '  vec3 col = c0.rgb;',
     '  float dep = clamp(max(dark.r, max(dark.g, dark.b)) * 6.0, 0.0, 1.0);',
@@ -1602,7 +1712,7 @@ const GL = (function(){
     const loc = g.getAttribLocation(p, 'aPos');
     g.enableVertexAttribArray(loc);
     g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
-    ['uTex0','uTex1','uMask','uMaskOn','uHappy','uPhoto','uStageH','uDpr','uAO','uRim','uContrast','uLifeBody','uBreath'].forEach(n=>{ st.loc[n] = g.getUniformLocation(p, n); });
+    ['uTex0','uTex1','uMask','uMaskOn','uHappy','uPhoto','uStageH','uDpr','uAO','uRim','uContrast','uLifeBody','uBreath','uHead','uTouch','uEars','uEarPad'].forEach(n=>{ st.loc[n] = g.getUniformLocation(p, n); });
     st.loc.uDent = g.getUniformLocation(p, 'uDent[0]');
     st.loc.uDrag = g.getUniformLocation(p, 'uDrag[0]');
     st.loc.uPull = g.getUniformLocation(p, 'uPull[0]');
@@ -1631,13 +1741,13 @@ const GL = (function(){
   /* (re)upload the two photos of the pet in use */
   function bind(id){
     if(!st.ok) return;
-    if(st.curId === id && st.tex[id]) return;
+    if(st.curId === id && st.tex[id] && (id==="custom" || st.tex[id].happy)) return;
     const rec = PetImgs[id];
-    if(!rec || !rec.b || !rec.b.complete || !rec.b.naturalWidth) return;
+    if(!rec || !rec.b || (id==="custom" ? !rec.b.width : !rec.b.complete || !rec.b.naturalWidth)) return;
     const g = st.gl;
     const slot = st.tex[id] || (st.tex[id] = {base:null, happy:null, mask:null});
     if(!slot.base) slot.base = upload(g, rec.b);
-    if(!slot.happy && rec.h && rec.h.complete && rec.h.naturalWidth) slot.happy = upload(g, rec.h);
+    if(!slot.happy && Pet.happy) slot.happy = upload(g,Pet.happy);
     if(!slot.mask){
       const mc = (typeof maskCanvasFor === 'function') ? maskCanvasFor(id) : null;
       if(mc) slot.mask = upload(g, mc);
@@ -1730,7 +1840,7 @@ const GL = (function(){
     g.clearColor(0, 0, 0, 0);
     g.clear(g.COLOR_BUFFER_BIT);
     g.useProgram(st.prog);
-    const dd = new Float32Array(12), dg = new Float32Array(12), du = new Float32Array(12);
+    const dd = new Float32Array(DENT_R_MAX*4), dg = new Float32Array(DENT_R_MAX*4), du = new Float32Array(DENT_R_MAX*4);
     for(let i=0;i<list.length && i<DENT_R_MAX;i++){
       const D = list[i];
       dd[i*4] = D.u; dd[i*4+1] = D.v; dd[i*4+2] = D.R; dd[i*4+3] = D.press;
@@ -1755,6 +1865,13 @@ const GL = (function(){
     g.uniform1f(st.loc.uStageH, H);
     g.uniform1f(st.loc.uDpr, DPR);
     g.uniform1f(st.loc.uHappy, happyMix);
+    const pr=touchProfiles[S.cur];
+    if(pr){
+      g.uniform4fv(st.loc.uHead,pr.head);
+      g.uniform4f(st.loc.uTouch,leanX,leanY,leanA,comfort.flank);
+      g.uniform4f(st.loc.uEars,...pr.ears[0],...pr.ears[1]);
+      g.uniform2f(st.loc.uEarPad,comfort.foldL,comfort.foldR);
+    }else g.uniform4f(st.loc.uHead,0,0,0,0);
     const belly = petById(S.cur).body.belly;
     g.uniform4f(st.loc.uLifeBody, belly.c[0], belly.c[1], belly.r[0], belly.r[1]);
     g.uniform1f(st.loc.uBreath, REAL_TOUCH[S.cur] ? brY : 0);
@@ -1894,13 +2011,19 @@ function fbDraw(){
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.clearRect(0, 0, W, H);
   if(!Pet.ready || !Pet.base) return null;
-  const s = VIEW.draw;
+  const s=VIEW.draw;
+  g.save();
+  if(touchProfiles[S.cur]){
+    const O=pxOf(...touchProfiles[S.cur].head);g.translate(O.x+leanX*s*.48,O.y+leanY*s*.43);
+    g.rotate(leanA*.32);g.scale(1+brY*.06,1+brY*.06);g.translate(-O.x,-O.y);
+  }
   g.drawImage(Pet.base, VIEW.x0, VIEW.y0, s, s);
   if(happyMix > 0.004 && Pet.happy){
     g.globalAlpha = happyMix;
     g.drawImage(Pet.happy, VIEW.x0, VIEW.y0, s, s);
     g.globalAlpha = 1;
   }
+  g.restore();
   const list = dentList();
   for(let i=0;i<list.length;i++){
     const D = list[i];
@@ -1918,25 +2041,45 @@ function fbDraw(){
 
 /* every contact, as the shader will see it: centre in photo uv, radius, press, stroke dir,
    and the fur it has gripped (pull vector, in uv, toward the finger) */
+const PAD_SOFT={head:.92,ear:.75,cheek:1.19,chin:1.03,back:1.27,belly:1.37,body:1.12};
 function dentList(){
   const out = [];
   const list = [];
   for(const c of cstore.values()){
     const cfg = DENT[c.part] || DENT.body;
-    let p = Math.min(1.15, c.press) * (c.virtual ? 0.62 : 1) * (cfg.deep || 1) * realTouch().depth;
+    const soft=touchProfiles[S.cur];
+    let p = (soft?((c.soft||0)*(PAD_SOFT[c.part]||1)*1.23):Math.min(1.15,c.press))*(c.virtual?.57:1)*(cfg.deep||1)*realTouch().depth;
     if(c.hold > 0) p *= 1 + 0.06 * Math.min(1, c.hold);
     const pm = Math.hypot(c.pullX || 0, c.pullY || 0);
-    if(p <= 0.0015 && pm <= 0.0022) continue;
+    if(Math.abs(p) <= .0015 && pm <= .0022)continue;
     list.push([p, pm, c, cfg]);
   }
-  list.sort((a,b)=> (b[0] + b[1]*4) - (a[0] + a[1]*4));
+  list.sort((a,b)=> (Math.abs(b[0])+b[1]*4)-(Math.abs(a[0])+a[1]*4));
   for(let i=0;i<list.length && i<DENT_R_MAX;i++){
     const [p, pm, c, cfg] = list[i];
     const q = uvAt(c.x, c.y);
-    out.push({u:q.u, v:q.v, R:cfg.rad, press:p, Rp:cfg.pull,
+    out.push({u:q.u,v:q.v,R:cfg.rad*(touchProfiles[S.cur]?1.15:1),press:clip(p,-.125,1.14),Rp:cfg.pull,
       dragX: c.dragX || 0, dragY: c.dragY || 0, drag: c.dragS || 0,
       pullX: c.pullX || 0, pullY: c.pullY || 0, pullA: 1,
-      part:c.part, virtual:!!c.virtual, x:c.x, y:c.y});
+      part:c.part, virtual:!!c.virtual, x:c.x,y:c.y, digit:null});
+  }
+  if(touchProfiles[S.cur]&&!S.bare&&out.length<DENT_R_MAX){
+    // Up to four additional anchored pads, in a fixed WebGL budget. The guided
+    // fingertip always gets the main contact; visible neighboring pads press too.
+    const pads=[];
+    for(const h of handList){
+      if(!h.geom || h.alpha<.12)continue;
+      for(const d of h.geom.points){
+        if(d.i===h.geom.lead || d.load<.13 || Math.hypot(d.x-h.x,d.y-h.y)<VIEW.draw*.021)continue;
+        const part=touched(d.x,d.y);
+        if(!part)continue;
+        const q=uvAt(d.x,d.y),p=d.load*(h.virtual?.16:.29)*softness();
+        pads.push({u:q.u,v:q.v,R:d.i===4?.062:.051,press:p,Rp:.13,part,
+          x:d.x,y:d.y,virtual:h.virtual,digit:DIGIT_NAME[d.i],dragX:0,dragY:0,drag:0,pullX:0,pullY:0,pullA:0});
+      }
+    }
+    pads.sort((a,b)=>b.press-a.press);
+    out.push(...pads.slice(0,DENT_R_MAX-out.length));
   }
   return out;
 }
@@ -2017,7 +2160,7 @@ function bindPet(id){
   Pet.id = id;
   if(id === 'custom'){
     Pet.base = rec.b;
-    Pet.ready = !!(rec.b && rec.b.complete && rec.b.naturalWidth);
+    Pet.ready = !!(rec.b && (rec.b.naturalWidth || rec.b.width));
     Pet.happy = null;
     Pet.bleed = null;
     return;
@@ -2044,6 +2187,7 @@ function ellD(u, v, el){
   return Math.sqrt(dx*dx + dy*dy);
 }
 function partAt(x, y){
+  if(touchProfiles[S.cur])return touched(x,y)||"body";
   const p = petById(S.cur);
   if(!p) return 'body';
   if(p.id === 'custom'){
@@ -2064,7 +2208,7 @@ function partAt(x, y){
   if(ellD(u,v,B.head) < 1.15) return 'head';
   return 'body';
 }
-const PART_KR = {head:'머리', cheek:'볼', chin:'턱', belly:'배', ear:'귀', body:'몸', custom:'말랑한 곳'};
+const PART_KR = {back:'어깨',head:'머리', cheek:'볼', chin:'턱', belly:'배', ear:'귀', body:'몸', custom:'말랑한 곳'};
 
 const CHIN_LINES = {
   cat:      ['턱… 살살 긁어줘 냥', '턱 밑이 간질간질해', '거기 좋아… 골골골'],
@@ -2087,6 +2231,7 @@ function partSoundAt(part){
    as geometry. rad = its radius (fraction of the photo side), dark = how much the
    light leaves the hollow, sheen = how the pushed-up fur catches the light. */
 const DENT = {
+  back:{rad:.09, deep:.97,pull:.33,pmax:.095,dark:.93,sheen:.6},
   /* rad  — the pad's print (photo width fraction), the v8b hollow
      deep — how far that part gives under the pad
      pull — how far the drawn-out fur reaches ahead of the grip
@@ -2180,6 +2325,8 @@ function buildSoftMask(id){
   const B = p.body;
   const soft = [{el:B.head}, {el:{c:B.belly.c, r:[B.belly.r[0]*0.94, B.belly.r[1]*0.88]}}];
   for(let i=0;i<B.cheeks.length;i++) soft.push({el:B.cheeks[i]});
+  const T=touchProfiles[id].torso;
+  soft.push({el:{c:[T[0],T[1]-.036],r:[T[2]*.848,T[3]*.697]}});
   const cut = [];
   for(let i=0;i<B.ears.length;i++) cut.push({el:B.ears[i], a:-0.010, b:0.070});
   const pro = PROTECT[id] || [];
@@ -2341,6 +2488,21 @@ function pressStep(c, dt){
   if(c.press > 1.28){ c.press = 1.28; if(c.pressV > 0) c.pressV = 0; }
   if(!c.down && c.press < 0.004 && Math.abs(c.pressV) < 0.02){ c.press = 0; c.pressV = 0; }
 
+  if(touchProfiles[S.cur]){
+    const zone=PAD_SOFT[c.part]||1, softOn=c.down && !c.outside;
+    // Spring in parallel with pressure, with a small, local overshoot on release.
+    const to=softOn? (pT+.07*Math.min(c.hold,1))*softness():0;
+    const freq=22-zone*5.1,damping=softOn?.77:.53;
+    let pos=c.soft||0,v=c.softV||0;
+    for(let i=0;i<pN;i++){
+      v+=((to-pos)*freq*freq-2*damping*freq*v)*pH;
+      const n=pos+v*pH;
+      pos=clip(n,-.13,1.18);
+      if(n!==pos)v=0;
+    }
+    if(!softOn&&Math.abs(pos)<.002&&Math.abs(v)<.019)pos=v=0;
+    c.soft=pos; c.softV=v;
+  }
   c.act = ease(c.act, c.down ? 1 : 0, dt, c.down ? 0.06 : 0.22);
   if(!c.down && c.act < 0.004) c.act = 0;
   /* a finger resting still on the fur settles a little deeper, the way flesh does */
@@ -2353,7 +2515,7 @@ function pressStep(c, dt){
   c.dragX += (c.tgDragX - c.dragX) * dk;
   c.dragY += (c.tgDragY - c.dragY) * dk;
   c.dragS += (c.tgDragS - c.dragS) * dk;
-  if(!chinContact(c) || now-c.lastMove>105){
+  if(!c.down || now-c.lastMove>95){
     c.chinStroke *= Math.exp(-dt*9);
     const rel = Math.exp(-dt * 9);
     c.tgDragX *= rel; c.tgDragY *= rel; c.tgDragS *= rel;
@@ -2537,7 +2699,7 @@ function pathAt(lag){
 
 /* ============================ contacts ============================ */
 function syncContacts(){
-  const real = [...pointers.entries()].sort((a,b)=> a[1].x - b[1].x);
+  const real = [...pointers.entries()].filter(([key])=>!cstore.get(key)?.outside).sort((a,b)=> a[1].x - b[1].x);
   const out = [];
   const cx = VIEW.cx;
   const now = performance.now();
@@ -2654,6 +2816,14 @@ function strokeContact(c, dx, dy, speed, ms){
   const now = performance.now();
   c.lastMove = now;
   gripStep(c);
+  if(touchProfiles[S.cur]){
+    const strength=.4+.74*(1-smooth01(((c.speedUV||0)-.6)/1.48));
+    c.tgPX*=strength; c.tgPY*=strength;
+    if(chinContact(c))chinGlide(c,dx,dy,speed,ms);
+    pushComb(c.x,c.y,dx,dy,speed,1.6); pushPath(c.x,c.y);
+    petReaction(c,dx,dy,speed,ms);
+    return;
+  }
   /* a squishy, elastic sound while the fur is being drawn out */
   if(!c.virtual && Snd.ok()){
     const pm = Math.sqrt(c.tgPX*c.tgPX + c.tgPY*c.tgPY);
@@ -2690,11 +2860,13 @@ function strokeContact(c, dx, dy, speed, ms){
 }
 
 function onDown(e){
+  if(CUSTOM.open || e.button>0 || pointers.size>=2 || !Pet.ready)return;
   if(e.target && e.target.closest && e.target.closest('button')) return;
   const key = (e.pointerId === undefined) ? 'm' : e.pointerId;
-  Snd.init();
+  if(Snd.on)Snd.init();
   const r = stage.getBoundingClientRect();
   const pt = {x: e.clientX - r.left, y: e.clientY - r.top};
+  if(!touched(pt.x,pt.y))return;
   pointers.set(key, {x:pt.x, y:pt.y, t:performance.now()});
   const c = getContact(key);
   c.virtual = false; c.down = true;
@@ -2709,16 +2881,14 @@ function onDown(e){
   c.lastMove = performance.now();
   c.seen = 1;
   c.handSet = false;
-  if(c.part === 'ear') c.flickAt = performance.now();
+  c.outside=false;c.soft=c.softV=c.tactile=0;resetContact(c,c.part);
   dragging = true;
   lastMoveT = performance.now();
   hintEl.classList.add('hide');
   if(!S.seenHint){ S.seenHint = true; save(); }
-  spawnTouch(pt.x, pt.y, petById(S.cur).accent);
-  const pl = partLinesOf(c.part);
-  if(pl && Math.random() < 0.7) say(pick(pl), 2400);
-  partSoundAt(c.part);
-  if(Hap.ok()) Hap.tap();
+  Hap.touchStart();
+  if(touchProfiles[S.cur]){Snd.tapFur();}
+  else{spawnTouch(pt.x,pt.y,petById(S.cur).accent);partSoundAt(c.part);if(Hap.ok())Hap.tap()}
   strokePath.length = 0;
   pushPath(pt.x, pt.y);
   if(e.pointerId !== undefined && stage.setPointerCapture){
@@ -2738,11 +2908,16 @@ function onMove(e){
   const now = performance.now(), ms = now-p.t;
   p.x = pt.x; p.y = pt.y; p.t = now;
   lastMoveT = now;
-  if(speed > 0.6){
+  if(speed > .05){
     const c = getContact(key);
     c.x = pt.x; c.y = pt.y;
     c.touchPressure = e.pointerType === 'pen' || (e.pointerType === 'touch' && e.pressure > 0 && e.pressure !== 0.5) ? clip(e.pressure,0,1) : 0.5;
-    strokeContact(c, dx, dy, speed, ms);
+    sampleContact(c,dx,dy,speed,ms);
+    if(!c.outside){
+      strokeContact(c, dx, dy, Math.min(speed,VIEW.draw*.10),ms);
+      c.tactile=(c.tactile||0)+Math.min(.041,speed/VIEW.draw);
+      if(c.tactile>.054 && c.speedUV>.065 && c.speedUV<1.45 && Hap.tick(10,265))c.tactile=0;
+    }
   } else {
     pushPath(pt.x, pt.y);
   }
@@ -2754,12 +2929,12 @@ function dropPointer(key){
   const c = cstore.get(key);
   if(c){
     c.down = false;
-    if(Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY) > 0.015 && !c.virtual){
+    if(!touchProfiles[S.cur] && Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY) > 0.015 && !c.virtual){
       const pm = Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY);
       Snd.releaseSquish(Math.min(1, pm * 7));
       Snd.boing(Math.min(1, pm * 6));
     }
-    if(c.press > 0.30 && !c.virtual){
+    if(!touchProfiles[S.cur] && c.press > 0.30 && !c.virtual){
       Snd.settle();
       for(let i=0;i<3;i++) spawnSpark(c.x + rnd(-16,16), c.y + rnd(-13,9));
       if(Hap.ok()) Hap.touch(7, 0);
@@ -2787,18 +2962,14 @@ window.addEventListener('pointercancel', onCancel);
 window.addEventListener('blur', ()=>{ for(const key of pointers.keys())dropPointer(key); dragging = false; });
 stage.addEventListener('dragstart', e=>e.preventDefault());
 
-function syncAssistUI(){
-  handToggle.classList.toggle('on', assistOn);
-  handSt.textContent = assistOn ? 'ON' : 'OFF';
-}
-handToggle.addEventListener('click', (e)=>{
-  e.stopPropagation();
-  assistOn = !assistOn;
-  S.assist = assistOn;
-  save();
-  syncAssistUI();
-  if(Hap.ok()) Hap.tap();
-  toast(assistOn ? '👐 한 손으로도 두 손처럼' : '✋ 한 손 모드');
+function syncAssistUI(){handPrefs()}
+handToggle.addEventListener('click',e=>{
+ e.stopPropagation();releaseAll();
+ if(S.bare){S.bare=false;assistOn=false}
+ else if(assistOn){assistOn=false;S.bare=true}
+ else assistOn=true;
+ S.assist=assistOn;handPrefs();save();
+ toast(S.bare?'손을 숨겼어요. 손끝으로 직접 느껴 보세요.':assistOn?'한 손가락으로도 두 손이 함께 움직여요.':'한 손으로 쓰다듬어요.');
 });
 
 /* ============================ reactions ============================ */
@@ -2814,6 +2985,10 @@ function addAffection(n){
 }
 
 function onLevelUp(lv){
+  if(touchProfiles[S.cur]){
+    if(!$('app').classList.contains('focus')){Snd.chime();spawnHeart(W*.81,H*.73,true)}
+    return;
+  }
   Snd.levelUp();
   if(Hap.ok()) Hap.purr();
   flashEl.classList.add('on');
@@ -2850,6 +3025,11 @@ function petReaction(c, dx, dy, speed, ms){
   c.intensity = Math.min(1, c.intensity + speed/95);
   happyTarget = 1;
 
+  if(touchProfiles[S.cur]){
+    while(heartBuf>34){heartBuf-=34;cur().hearts+=1;if(cur().hearts%2===0)addCoins(1*mult)}
+    if(rubBuf>30){rubBuf=0;cur().rubs+=1}
+    addAffection(speed*.055*mult);return;
+  }
   if(Date.now() - comboT < 1300) combo += 1; else combo = 1;
   comboT = Date.now();
   if(combo > 3){ comboEl.classList.add('show'); comboNum.textContent = combo; }
@@ -2901,6 +3081,7 @@ function holdTick(dt){
   if(holdAcc > 0.35){
     holdAcc = 0;
     addAffection(isDouble() ? 3.0 : 1.5);
+    if(touchProfiles[S.cur])return;
     if(Hap.ok()) Hap.touch(8, 0);
     if(Math.random() < 0.42){
       const pl = partLinesOf(best.part);
@@ -3267,53 +3448,89 @@ function buildHandFingers(){
       return {x:(ax[0] + (ax[2] - ax[0]) * t) * k, y:y * k};
     };
     HANDF.list.push({
-      amp: f.amp, seg,
+      amp: f.amp, seg, tip:axisAt(f.yTip+18),
       base: axisAt(f.yBase), pip: axisAt(f.yPip), dip: axisAt(f.yDip)
     });
   }
   HANDF.ready = true;
 }
 
-/* how far the knuckles swing right now: a light rest on the fur keeps a soft, clearly
-   visible fidget going, and a press or a rub makes the fingers work hard */
-function handFingerAmp(h){
-  const wig = Math.min(1, Math.max(0, h.press));
-  const rub = Math.min(1, Math.max(0, h.inten));
-  const hold = Math.min(1, Math.max(0, h.hold));
-  if(h.chin > 0.015)return clip(h.chin*(0.05+0.38*h.cps+0.33*h.chinStroke),0,0.52);
-  return 0.025 + 0.13 * wig + 0.12 * rub + 0.025 * hold;
+/* Each visible finger has its own three-joint pose, timing, contact load and pad position.
+   Roll opens the fingers; pitch curls and foreshortens the three phalanges. */
+const DIGIT_PROFILE={
+  head:[.28,.56,.82,.76,.23], ear:[.10,.23,.56,1,.70],
+  cheek:[.24,.42,.69,1,.64], chin:[.28,.57,.91,.99,.76],
+  back:[.66,.91,1,.82,.34], belly:[.53,.80,.95,.88,.51], body:[.50,.69,.87,.84,.40],
+};
+const DIGIT_NAME=['pinky','ring','middle','index','thumb'];
+const DIGIT_LIFT=[.24,.15,.11,.09,.19];
+function digitStep(h,dt,now){
+  const profile=DIGIT_PROFILE[h.part]||DIGIT_PROFILE.body;
+  const relief=softness(), speed=Math.max(0,h.speed||0);
+  const pressure=clip(h.cps,0,1), touch=h.live?1:0;
+  const going=clip(h.localDX||0,-1,1), activity=Math.min(1, speed*.58);
+  const rhythm=(h.phase||0) + dt*(2.2+activity*3.4);
+  h.phase=rhythm;
+  const fidget=(1-Math.min(1,(h.hold||0)*1.1))*.18 + activity*.28;
+  for(let i=0;i<5;i++){
+    const f=h.digits[i], thumb=i===4, weight=profile[i];
+    if(HANDF.force){
+      const c=clip(HANDF.force.amp,0,1)*(.68+.32*Math.sin(HANDF.force.w-i*.82));
+      f.c=c; f.a=[.03*c,.06*c,.08*c];f.sy=[1-.17*c,1-.34*c,1-.28*c];
+      continue;
+    }
+    // A stroke rolls from the pinky side to the index side (or the reverse).
+    // The thumb opposes instead of keeping time with the other fingertips.
+    const roll=(thumb?-.78:(i-1.45)*.42)*going;
+    const scan=Math.sin(rhythm-i*.92+roll*1.35);
+    const wanted=touch*(.12+pressure*(.08+weight*.74) +
+      relief*(fidget*scan+roll*.20+(thumb?.15*h.chin:0)));
+    f.c=ease(f.c,clip(wanted,0,1),dt,DIGIT_LIFT[i]*.45);
+    f.r=ease(f.r,touch*(thumb?(-.11+f.c*.25+roll*.12):((i-1.5)*(-.025)+f.c*(.02+i*.013)+roll*.08)),dt,.10+i*.013);
+    f.load=ease(f.load,touch*pressure*weight*clip(.80+.23*scan+.15*roll,.38,1.14),dt,.06+i*.024);
+    const k=f.c;
+    f.a=[f.r,f.r*.78+(thumb?.13:.047)*k,f.r*.32+(thumb?.065:.038)*k];
+    f.sy=[1-k*(thumb?.14:.17),1-k*(thumb?.25:.34),1-k*(thumb?.24:.28)];
+  }
 }
-
+function digitTip(F,f){
+  let x=F.tip.x,y=F.tip.y;
+  for(const [j,J] of [[2,F.dip],[1,F.pip],[0,F.base]]){
+    const ca=Math.cos(f.a[j]),sa=Math.sin(f.a[j]),dx=x-J.x,dy=(y-J.y)*f.sy[j];
+    x=J.x+dx*ca-dy*sa;y=J.y+dx*sa+dy*ca;
+  }
+  return {x,y};
+}
+function handGeometry(h){
+  if(!HANDF.ready || !HAND.smallW || h.alpha<.01)return null;
+  const sc=h.scale*Math.min(VIEW.draw*HAND.scale*.97,W*.34)/HAND.smallW;
+  const sx=h.sign*sc*(1+.034*h.cps), sy=sc*(1-.035*h.cps);
+  const a=h.rot, ca=Math.cos(a),sa=Math.sin(a);
+  const lead=h.part==='ear'||h.part==='cheek'?3:2;
+  const B=digitTip(HANDF.list[lead],h.digits[lead]);
+  const dx=B.x*sx,dy=B.y*sy;
+  const x=h.x-(dx*ca-dy*sa),y=h.y-(dx*sa+dy*ca);
+  const points=HANDF.list.map((F,i)=>{
+    const q=digitTip(F,h.digits[i]),qx=q.x*sx,qy=q.y*sy;
+    return {x:x+qx*ca-qy*sa,y:y+qx*sa+qy*ca,load:h.digits[i].load,i};
+  });
+  return {x,y,sx,sy,points,lead};
+}
 function drawFingers(g, dt, h){
-  if(!HANDF.ready) return false;
-  const amp = HANDF.force ? HANDF.force.amp : handFingerAmp(h);
-  const spd = HANDF.spd;
-  const wave = HANDF.force ? HANDF.force.w : HANDF.w;
+  if(!HANDF.ready)return false;
   for(let i=0;i<HANDF.list.length;i++){
-    const F = HANDF.list[i];
-    /* every finger starts the same wave 0.15 s later than the one before it: at 4.4-7 rad/s
-       that is a 0.7-1 rad lag, so the knuckles ripple one after another */
-    const contactCurl=h.chin>0.015 && !HANDF.force;
-    const curlWeight=[0.52,0.92,1,0.68,0.39][i]||0.55;
-    const bend=(contactCurl?curlWeight:(0.68+0.32*Math.sin(wave-i*0.15*spd)))*amp*F.amp;
-    const a1=bend*(contactCurl?0.41:0.6), a2=bend*0.9, a3=bend*(contactCurl?0.69:0.5);
-    F.a = [a1, a2, a3];
-    const B = F.base, P = F.pip, D = F.dip, S = F.seg;
+    const F=HANDF.list[i], f=h.digits[i], S=F.seg;
     g.save();
-    g.translate(B.x, B.y); g.rotate(a1); g.translate(-B.x, -B.y);
-      g.drawImage(S.prox.c, S.prox.x, S.prox.y);
-      g.save();
-      g.translate(P.x, P.y); g.rotate(a2); g.translate(-P.x, -P.y);
-        g.drawImage(S.mid.c, S.mid.x, S.mid.y);
-        g.save();
-        g.translate(D.x, D.y); g.rotate(a3); g.translate(-D.x, -D.y);
-          g.drawImage(S.dist.c, S.dist.x, S.dist.y);
-        g.restore();
-      g.restore();
+    for(const [j,J,seg] of [[0,F.base,S.prox],[1,F.pip,S.mid],[2,F.dip,S.dist]]){
+      g.translate(J.x,J.y);g.rotate(f.a[j]);g.scale(1,f.sy[j]);g.translate(-J.x,-J.y);
+      g.drawImage(seg.c,seg.x,seg.y);
+    }
     g.restore();
   }
   return true;
 }
+
+
 
 /* palm first, then the fingers on top of it; false means the pieces are not built
    yet and the caller should fall back to the untouched photograph */
@@ -3348,7 +3565,8 @@ const HAND_SC = {head:1.00, cheek:0.98, chin:0.95, belly:1.06, ear:0.92, body:1.
 function makeHand(side){
   return {side, x:-600, y:-600, vx:0, vy:0, rot:0, rotV:0, alpha:0, scale:1,
           press:0, targetPress:0, live:false, virtual:false, sign:(side==='L'?1:-1),
-          part:'head', poseSc:1, trot:0, tx:-600, ty:-600, bob:Math.random()*TAU,
+          part:'head', poseSc:1, trot:0, digits:Array.from({length:5},()=>({c:0,r:0,load:0,a:[0,0,0],sy:[1,1,1]})),
+          localDX:0, geom:null, phase:0, tx:-600, ty:-600, bob:Math.random()*TAU,
           cp:0, cps:0, pullX:0, pullY:0, hold:0, inten:0, chin:0, chinStroke:0, targetChin:0, targetChinStroke:0};
 }
 const hands = {L:makeHand('L'), R:makeHand('R')};
@@ -3378,18 +3596,22 @@ function handTargets(){
   }
   const S2 = VIEW.draw;
   const pickHand = (h, c) => {
-    if(!c){ h.live = false; h.targetPress = 0; h.virtual = false; h.cp = 0; h.pullX = 0; h.pullY = 0; h.hold = 0; h.inten = 0; h.targetChin = h.targetChinStroke = 0; return; }
+    if(!c){ h.contactId=null; h.live = false; h.targetPress = 0; h.virtual = false; h.cp = 0; h.pullX = 0; h.pullY = 0; h.hold = 0; h.inten = 0; h.targetChin = h.targetChinStroke = 0; return; }
     h.live = true;
     h.virtual = !!c.virtual;
     const pr = Math.max(0, Math.min(1.28, c.press));
-    h.tx = c.x + (c.hand === 'L' ? 1 : -1) * pr * S2 * 0.0065;
-    h.ty = c.y + pr * S2 * 0.021;
+    h.tx=c.x; h.ty=c.y;
+    if(h.contactId!==c.id||!h.live){
+      h.contactId=c.id; h.x=c.x; h.y=c.y; h.rot=handAngle(c); h.vx=h.vy=h.rotV=0;
+    }
     h.cp = pr; h.pullX = c.pullX || 0; h.pullY = c.pullY || 0; h.hold = c.hold || 0; h.inten = c.intensity || 0;
     h.targetChin = chinContact(c) ? 1 : 0;
     h.targetChinStroke = h.targetChin ? c.chinStroke || 0 : 0;
     h.trot = handAngle(c);
     h.part = c.part;
     const full = HAND.h * (S2 * HAND.scale / HAND.handW);
+    h.speed=c.speedUV||0;
+    h.rake=(c.dragX||0)*h.sign+(c.dragY||0)*.6;
     const mag = Math.abs(h.trot);
     const drop = Math.max(20, full*Math.abs(Math.cos(mag)));
     const room = mag > Math.PI/2 ? Math.max(30, c.y + 14) : Math.max(30, H + 16 - c.y);
@@ -3406,8 +3628,8 @@ function handStep(dt, now){
     h.chin = ease(h.chin,h.targetChin,dt,0.052);
     h.chinStroke = ease(h.chinStroke,h.targetChinStroke,dt,0.074);
     if(h.live){
-      const k = 420, c = 38;
-      if(h.alpha < 0.02 && Math.abs(h.tx - h.x) + Math.abs(h.ty - h.y) > 320){
+      const k = 775, c = 47;
+      if(h.alpha < .02 || Math.hypot(h.tx-h.x,h.ty-h.y)>.33*VIEW.draw){
         h.x = h.tx; h.y = h.ty; h.vx = 0; h.vy = 0; h.rot = h.trot; h.rotV = 0;
       }
       h.vx += ((h.tx - h.x)*k - h.vx*c) * dt;
@@ -3436,99 +3658,36 @@ function handStep(dt, now){
       h.vx = 0; h.vy = 0; h.rotV = 0;
     }
   }
-  /* one clock runs the knuckle wave for every finger, advanced once per frame; the speed
-     follows whichever hand is pressing or rubbing hardest */
-  let wPress = 0, wInten = 0;
-  for(let i=0;i<handList.length;i++){
-    const h = handList[i];
-    if(h.alpha < 0.01) continue;
-    if(h.press > wPress) wPress = h.press;
-    if(h.inten > wInten) wInten = h.inten;
-  }
-  const spdT = 4.4 + 1.5 * Math.min(1, Math.max(0, wPress)) + 1.2 * Math.min(1, Math.max(0, wInten));
-  HANDF.spd += (spdT - HANDF.spd) * Math.min(1, dt * 2.5);
-  HANDF.w += dt * HANDF.spd;
+    for(const h of handList){
+      h.localDX=ease(h.localDX,clip((h.vx*h.sign+0.35*h.vy)/(VIEW.draw*.78),-1,1),dt,.085);
+      digitStep(h,dt,now);
+      h.geom=handGeometry(h);
+    }
 }
 
 function drawHands(g, now, dt){
-  if(!HAND.ready || !HAND.img || DBG.handsOff) return;
-  const S2 = VIEW.draw;
-  const hw = S2 * HAND.scale;
-  const order = handList.slice().sort((a,b)=> (a.virtual?1:0) - (b.virtual?1:0));
-  for(let i=0;i<order.length;i++){
-    const h = order[i];
-    if(h.alpha < 0.01) continue;
-    const bobX = Math.sin(now*0.0017 + h.bob) * 0.35 * h.alpha;
-    const bobY = Math.cos(now*0.0013 + h.bob*1.7) * 0.25 * h.alpha;
-    const x = h.x + bobX, y = h.y + bobY;
-    const rot = h.rot + Math.sin(now*0.0012 + h.bob)*0.018*h.alpha + Math.sin(now*0.021 + h.bob)*0.032*Math.min(1, h.inten)*h.alpha;
-    const src = HAND.small || HAND.tint || HAND.img;
-    const sw = (HAND.small ? HAND.smallW : HAND.w);
-    const sh = (HAND.small ? HAND.smallH : HAND.h);
-    const ax = sw/2, ay = sh*0.014;
-    const pulse = 1 + Math.sin(now*0.0085 + h.bob)*0.012*h.hold*h.alpha;
-    const sc = h.scale * pulse * hw / sw;
-    const a = h.alpha * (h.virtual ? 0.90 : 1.0);
-    const mir = (h.side === 'R') ? -1 : 1;
-    const stamp = (img, dx, dy, alpha) => {
-      g.save();
-      g.globalAlpha = alpha;
-      g.translate(x + dx, y + dy);
-      g.rotate(rot);
-      g.scale(mir*sc*(1 + 0.05*h.cps), sc*(1 - 0.06*h.cps));
-      g.drawImage(img, -ax, -ay, sw, sh);
-      g.restore();
-    };
-    /* the fur dips into a small shadow right under the fingertips */
-    const sr = S2 * (0.046 + 0.022*h.press);
-    const grd = g.createRadialGradient(x, y, 0, x, y, sr);
-    grd.addColorStop(0, 'rgba(118,84,60,' + (0.15*(0.45 + 0.55*h.press)*a).toFixed(3) + ')');
-    grd.addColorStop(0.55, 'rgba(118,84,60,' + (0.062*(0.45 + 0.55*h.press)*a).toFixed(3) + ')');
-    grd.addColorStop(1, 'rgba(118,84,60,0)');
-    g.save();
-    g.fillStyle = grd;
-    g.beginPath(); g.arc(x, y, sr, 0, TAU); g.fill();
-    g.restore();
-    /* fingertip dimple + bright rim, so the pad visibly sinks into the fur */
-    const cpv = Math.min(1.2, h.cps);
-    if(cpv > 0.02){
-      const pr2 = S2 * (0.028 + 0.020*cpv);
-      const dg = g.createRadialGradient(x, y, 0, x, y, pr2);
-      dg.addColorStop(0, 'rgba(96,62,42,' + (0.20*cpv*a).toFixed(3) + ')');
-      dg.addColorStop(0.7, 'rgba(96,62,42,' + (0.08*cpv*a).toFixed(3) + ')');
-      dg.addColorStop(1, 'rgba(96,62,42,0)');
-      g.save();
-      g.fillStyle = dg;
-      g.beginPath(); g.arc(x, y, pr2, 0, TAU); g.fill();
-      g.strokeStyle = 'rgba(255,248,238,' + (0.20*Math.min(1, cpv)*a).toFixed(3) + ')';
-      g.lineWidth = 1.6;
-      g.beginPath(); g.arc(x, y, pr2*1.12, 0, TAU); g.stroke();
-      g.restore();
+  if(!HAND.ready || !HAND.img || DBG.handsOff || S.bare) return;
+  for(const h of [...handList].sort((a,b)=>Number(b.virtual)-Number(a.virtual))){
+    if(h.alpha<.01)continue;
+    const a=h.alpha*(h.virtual?.91:1),src=HAND.small||HAND.tint||HAND.img;
+    const sw=HAND.smallW||HAND.w,sh=HAND.smallH||HAND.h;
+    const geo=h.geom;
+    if(geo)for(const pad of geo.points){
+      if(pad.load<.04||!touched(pad.x,pad.y))continue;
+      const radius=VIEW.draw*(.019+pad.load*.015);
+      const shadow=g.createRadialGradient(pad.x,pad.y,0,pad.x,pad.y,radius);
+      shadow.addColorStop(0,'rgba(99,65,41,'+(.26*pad.load*a).toFixed(3)+')');
+      shadow.addColorStop(1,'rgba(99,65,41,0)');
+      g.fillStyle=shadow;g.beginPath();g.arc(pad.x,pad.y,radius,0,TAU);g.fill();
     }
-    /* the warmth of the hand, soaking into the fur under the fingertips */
-    if(HAND.glow){
-      const gr = S2 * (0.055 + 0.020*h.press);
-      g.save();
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = (0.28 + 0.22*h.press) * a;
-      g.drawImage(HAND.glow, x - gr, y - gr, gr*2, gr*2);
-      g.restore();
-      g.globalAlpha = 1;
-    }
-    /* the weight of the hand, shaped like the hand */
-    if(HAND.sh) stamp(HAND.sh, 2.5 + 3*h.press, 5 + 4*h.press, 0.34*a*(0.55 + 0.45*h.press));
-    /* the hand itself: palm plus every finger's three phalanges, each bending about
-       the joint above it so the knuckles move while the hand is on the fur */
-    g.save();
-    g.globalAlpha = a;
-    g.translate(x, y);
-    g.rotate(rot);
-    g.scale(mir*sc*(1 + 0.05*h.cps), sc*(1 - 0.06*h.cps));
-    g.translate(-ax, -ay);
-    if(!drawHandBody(g, dt, h)) g.drawImage(src, 0, 0, sw, sh);
+    const scale=h.scale*Math.min(VIEW.draw*HAND.scale,W*.34)/sw;
+    g.save();g.globalAlpha=a;
+    if(geo){g.translate(geo.x,geo.y);g.rotate(h.rot);g.scale(geo.sx,geo.sy);}
+    else{g.translate(h.x,h.y);g.rotate(h.rot);g.scale(h.sign*scale,scale);g.translate(-sw/2,-sh*.014);}
+    if(!drawHandBody(g,dt,h))g.drawImage(src,0,0,sw,sh);
     g.restore();
   }
-  g.globalAlpha = 1;
+  g.globalAlpha=1;
 }
 
 /* ============================ frame ============================ */
@@ -3546,41 +3705,13 @@ function frame(now){
   holdTick(dt);
 
   const held = contacts.some(c=>c.down && c.act > 0.05);
-  const liveChin = contacts.find(chinContact);
-  const relax = chinRelaxStep(now,dt,liveChin);
-  if(liveChin)happyTarget=0;
-  else if(dragging || held) happyTarget = 1;
-  else if(performance.now() - lastMoveT > 900) happyTarget = 0;
-
-  for(const c of cstore.values()) pressStep(c, dt);
-  decayCombs(dt);
-
-  pressGlow = 0;
-  for(let i=0;i<contacts.length;i++) if(contacts[i].part === 'cheek') pressGlow = Math.max(pressGlow, contacts[i].press);
-
-  if(DBG.noHappy){ mixPos = 0; }
-  else if(happyTarget > 0.5){
-    mixPos = Math.min(1, mixPos + dt*(2.6 + 0.9*levelOf(cur().aff)/4));
-  } else {
-    mixPos = Math.max(0, mixPos - dt*1.7);
+  for(const [key,c] of cstore){
+    pressStep(c,dt);
+    if(!c.down && !pointers.has(key) && c.act===0 && c.press===0 && c.pullX===0 && c.pullY===0 && !c.soft)cstore.delete(key);
   }
-  happyMix = DBG.noHappy ? 0 : Math.max(smooth01(mixPos),smooth01(relax));
-  // Brief relaxed expression pulses reuse the existing face photo, not a fake drawn eyelid.
-  if(REAL_TOUCH[S.cur] && !DBG.noHappy && !held && !dragging){
-    const cycle = ({cat:5700,dog:4300,capybara:7300,hamster:3900})[S.cur];
-    const t = now % cycle;
-    if(t < 420) happyMix = Math.max(happyMix, Math.sin(Math.PI*t/420)*0.34);
-  }
-
-  let ambLv = 0;
-  for(let i=0;i<contacts.length;i++){
-    const c = contacts[i];
-    const a = Math.min(1, c.act) * Math.min(1, Math.max(0, c.press)*1.4);
-    if(a > ambLv) ambLv = a;
-  }
-  if(Snd.ambSet) Snd.ambSet(liveChin || relax > 0.02 ? 0.018*ambLv+0.055*relax : ambLv*(0.030+0.032*happyMix));
-
-  breathStep(dt);
+  decayCombs(dt);pressGlow=0;
+  if(touchProfiles[S.cur])bodyStep(now,dt);
+  else{ happyMix=0;brY=0;Snd.ambSet(held?.025:0); }
   handStep(dt, now);
   drawPet();                       // WebGL: the photo, the hollow and the drawn-out fur
 
@@ -3660,6 +3791,7 @@ function selectPet(id, quiet){
   if(id === 'custom'){ openCustomTab(); return; }
   if(CUSTOM.open) closeEditor();
   if(shownPet === id) return;
+  releaseAll();$('app').classList.remove('custom');
   S.cur = id;
   shownPet = id;
   layoutStage();
@@ -3673,7 +3805,8 @@ function selectPet(id, quiet){
   renderMeters();
   showPhotoBtn(false);
   combo = 0; comboEl.classList.remove('show');
-  if(!quiet){ say(p.intro, 2800); Snd.init(); }
+  setFeeling(p.name,touchProfiles[id].hello);
+  if(!quiet && Snd.on)Snd.init();
   save();
 }
 
@@ -3823,9 +3956,9 @@ $('hapticBtn').addEventListener('click', e=>{
   S.haptic = Hap.on;
   e.currentTarget.textContent = Hap.on ? '📳' : '📴';
   e.currentTarget.classList.toggle('off', !Hap.on);
-  if(!Hap.on) Hap.off(); else Hap.tick(20);
-  save();
-  toast(Hap.on ? '손끝 진동 켜짐' : '손끝 진동 꺼짐');
+  if(!Hap.on) Hap.off();
+  saveNow();
+  toast(Hap.on ? (Hap.supported()?'손끝 진동 켜짐':'이 브라우저에서는 진동을 지원하지 않아요.') : '손끝 진동 꺼짐');
 });
 
 /* ============================ v10 · '내 사진' 모찌 모드 ============================ */
@@ -3952,6 +4085,7 @@ function customSquare(img){
 }
 
 function openEditor(){
+  releaseAll();
   CUSTOM.open = true;
   photoEd.classList.add('show');
   peWork.style.display = CUSTOM.square ? 'flex' : 'none';
@@ -3970,6 +4104,9 @@ function showPhotoBtn(on){
 }
 
 function openCustomTab(){
+  releaseAll();$('app').classList.add('custom');
+  if($('app').classList.contains('focus'))$('focusToggle').click();
+  $('zoneLabel').textContent='내 사진';say('사진을 골라 말랑한 곳을 칠해 보세요.');
   S.cur = 'custom';
   shownPet = 'custom';
   layoutStage();
@@ -4092,13 +4229,256 @@ window.addEventListener('paste', e=>{
 });
 window.addEventListener('resize', ()=>{ if(CUSTOM.open && CUSTOM.square) peLayout(); });
 
+/* GENTLE TOUCH — all coordinates are in source-photo units (not page pixels).
+   Per-pet shapes, spring timing, stroke noise and breathing stay independent. */
+const touchProfiles = {
+ cat:{head:[.46,.275,.255,.236],torso:[.495,.63,.285,.325],ears:[[.28,.142],[.61,.129]],rates:[.35, .14, .027, .087],noise:900,earAmp:1,
+      hello:'이마에서 귀 뒤까지, 천천히 쓸어 보세요.',name:'고양이',rest:'골골골… 여기서 잠깐 쉬어 갈까요?',nuzzle:'가만히 있으면 턱을 더 맡겨요.', favorite:'턱 밑'},
+ dog:{head:[.495,.254,.264,.218],torso:[.5,.645,.333,.331],ears:[[.289,.286],[.711,.286]],rates:[.48,.105,.029,.105],noise:745,earAmp:1.3,
+      hello:'복슬복슬한 귀 뒤를 문질러 보세요.',name:'강아지',rest:'새근새근, 품에 몸을 맡겨요.',nuzzle:'기분 좋은지 턱을 살짝 들어요.',favorite:'귀 뒤'},
+ capybara:{head:[.482,.291,.21,.202],torso:[.494,.634,.308,.309],ears:[[.374,.122],[.604,.126]],rates:[.245,.265,.017,.049],noise:555,earAmp:.70,
+      hello:'어깨에 손을 가만히 올려 보세요.',name:'카피바라',rest:'느긋하게 숨을 고르고 있어요.',nuzzle:'고개를 살며시 들어요.',favorite:'어깨'},
+ hamster:{head:[.495,.307,.253,.206],torso:[.496,.65,.301,.299],ears:[[.317,.174],[.704,.186]],rates:[.66,.09,.018,.070],noise:1160,earAmp:.55,
+      hello:'통통한 볼을 살살 쓰다듬어 보세요.',name:'햄스터',rest:'포근해졌는지 눈이 스르르 감겨요.',nuzzle:'작은 턱을 손끝에 기대요.',favorite:'두 볼'}
+};
+const comfort = {zone:'',speed:0,amount:0,rhythm:0,chest:0,earL:0,earR:0,foldL:0,foldR:0,
+  until:0,elapsed:0,relax:0,eyes:false,beat:0,blink:0,still:false,settle:0,flank:0,contact:false,detail:'',cue:'',prior:0,pose:'',born:0};
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+const softness = () => reduce.matches ? .34 : 1;
+const zoneTitles = {head:'이마',ear:'귀 뒤',cheek:'볼',chin:'턱 밑',belly:'배',back:'어깨와 등',body:'가슴',custom:'내 사진'};
+const lines = {
+  head:['눈이 사르르 감겨요.','살짝 고개를 숙여 손에 기대요.'],
+  cheek:['볼을 손끝에 살짝 비벼요.','손을 따라 고개를 기울여요.'],
+  ear:['간지러운지 귀가 살짝 움직여요.','귀 뒤를 살살 문질러 주세요.'],
+  chin:['턱을 살짝 들어 올려요.','손바닥에 턱을 맡겨요.'],
+  belly:['배가 오르내리는 게 느껴지나요?','천천히 숨을 내쉬어요.'],
+  body:['새근새근, 가만히 안겨 있어요.','따뜻한 손길에 몸을 맡겨요.'],
+  back:['어깨에 힘이 사르르 풀려요.','등을 따라 털이 부드럽게 누워요.']
+};
+function inOval(u,v,q) { return Math.hypot((u-q[0])/q[2],(v-q[1])/q[3]); }
+function touched(x,y){
+  const profile=touchProfiles[S.cur]; if(!profile) return 'custom';
+  const b=petById(S.cur).body,{u,v}=uvAt(x,y),{head:H,torso:T,ears:E}=profile;
+  const a=u-leanX, f=v-leanY, side=Math.abs(u-T[0]);
+  if(E.some(([ex,ey])=>inOval(a,f,[ex,ey,.058,S.cur==='dog'?.093:.061])<=1.025))return 'ear';
+  const d=inOval(a,f,H), trunk=inOval(u,v,T);
+  if(d>1.04 && trunk>1.035)return '';
+  const [nx,ny]=PROTECT[S.cur][2];
+  if(f>ny+.057 && f<H[1]+H[3]+.03 && Math.abs(a-nx)<.098)return 'chin';
+  if(f<.476 && b.cheeks.some(el=>ellD(a,f,el)<1.12))return 'cheek';
+  if(d<=1.01 && f<H[1]+H[3]-.041)return 'head';
+  if(trunk<1.03 && side>T[2]*.435 && v<.776)return 'back';
+  if(v>.602 && side<.215)return 'belly';
+  return 'body';
+}
+function setFeeling(zone,line){
+  const title=$('zoneLabel');
+  if(title && title.textContent!==zone)title.textContent=zone;
+  if(bubble.textContent!==line) say(line,3200);
+}
+function releaseAll(){
+  for(const [k] of pointers){if(typeof k==='number' && stage.hasPointerCapture?.(k))stage.releasePointerCapture(k);}
+  pointers.clear(); cstore.clear();contacts=[];dragging=false;strokePath.length=0;combs.length=0;dust.length=0;parts.length=0;
+  for(const h of handList)Object.assign(h,makeHand(h.side));
+  for(const k of Object.keys(comfort)){const v=comfort[k];comfort[k]=typeof v==='string'?'':typeof v==='boolean'?false:0}
+  holdAcc=0; rubBuf=heartBuf=0; leanA=leanX=leanY=0; happyMix=happyTarget=mixPos=0; brY=brX=0;
+  Hap.off();stopFur();stage.classList.remove('greeting');
+  if(Snd.amb)Snd.ambSet(0);
+}
+function resetContact(c,part){
+ c.lastMove=performance.now();c.since=c.lastMove;c.speedUV=0;c.gx=c.x;c.gy=c.y;c.pressV=c.pullVX=c.pullVY=0;c.press=0;
+ c.down=true;c.part=part;c.travel=0;c.strokeAge=0;c.tgPX=c.tgPY=0;c.flickAt=part==='ear'?c.since:-9999;
+ if(part==='ear')earTick(c);
+}
+function earTick(c){
+ const side=c.x<W/2?'earL':'earR';if(performance.now()-comfort.prior<280 && comfort.prior)return;
+ comfort[side]=1;comfort.prior=performance.now();
+}
+function sampleContact(c,dx,dy,speed,ms){
+ const q=comfort;
+ if(!touchProfiles[S.cur])return;
+ const p=touched(c.x,c.y);
+ if(!p){c.down=false;c.outside=true;c.speedUV=0;return}
+ if(c.outside){c.outside=false;resetContact(c,p);return}
+ if(p!==c.part){c.gx=c.x;c.gy=c.y;c.part=p;c.since=performance.now();if(p==='ear')earTick(c)}
+ const dt=clip(ms*.001,.006,.085),raw=Math.min(4,speed/Math.max(1,VIEW.draw)/dt);
+ c.speedUV=ease(c.speedUV||0,raw,dt,.048);
+ // A combed patch travels a few millimetres before its fibres spring up.
+ const k=.010+.013*smooth01(c.speedUV/.65), amount=Math.min(1,speed/Math.max(1,.005*VIEW.draw));
+ c.tgDragX=dx/(speed||1)*k*amount;c.tgDragY=dy/(speed||1)*k*amount;c.tgDragS=amount;
+ c.travel=(c.travel||0)+speed/VIEW.draw;
+ c.strokeAge=(c.strokeAge||0)+dt;
+ if(c.travel>.102 && c.speedUV<1.45){if(Hap.ok())Hap.tick(5,225);c.travel=0}
+}
+let furSound=null;
+function stopFur(){if(furSound){const t=Snd.ctx.currentTime;
+  const {amp,src}=furSound;amp.gain.setTargetAtTime(.00001,t,.025);src.stop(t+.24);furSound=null;}}
+function coatSound(vel,level,profile){
+ if(!Snd.ok()||!profile||document.hidden){stopFur();return}
+ if(!furSound && vel>.027){
+   const f=Snd.ctx.createBiquadFilter(), amp=Snd.ctx.createGain(),src=Snd.noiseSrc(.9);
+   f.type='bandpass'; f.Q.value=.72; amp.gain.value=.00001;
+   const pan=Snd.ctx.createStereoPanner?.();src.connect(f);f.connect(amp);if(pan){amp.connect(pan);pan.connect(Snd.master)}else amp.connect(Snd.master);
+   src.start();furSound={src,f,amp,pan};
+ }
+ if(!furSound)return;
+ const {src,f,amp,pan}=furSound,t=Snd.ctx.currentTime,k=clip(vel/1.16,0,1);
+ src.playbackRate.setTargetAtTime(.65+.6*k,t,.075);
+ f.frequency.setTargetAtTime(profile.noise*(.75+.5*k),t,.075);
+ amp.gain.setTargetAtTime(.00001+.175*Math.sqrt(k)*level,t,.065);
+ if(pan)pan.pan.setTargetAtTime(clip(leanX*12,-.36,.36),t,.08);
+ if(!level && vel<.012)stopFur();
+}
+function bodyStep(now,dt){
+ const profile=touchProfiles[S.cur];if(!profile)return;
+ const q=comfort, [rate,response,reach,tilt]=profile.rates, active=contacts.filter(c=>!c.virtual&&c.down&&!c.outside);
+ const prev=q.contact;q.contact=!!active.length;
+ let pressure=0,vel=0,side=0,part='',w=0,back=0;
+ for(const c of active){
+    const {u}=uvAt(c.x,c.y);
+    const cw=({cheek:1,ear:.9,chin:.8,head:.77,back:.2,body:.21,belly:.1})[c.part]||.1;
+    if(cw>w){part=c.part;w=cw}
+    pressure=Math.max(pressure,c.press);
+    const speed=(c.speedUV||0)*Math.exp(-Math.max(0,now-c.lastMove-50)*.014);
+    vel=Math.max(vel,speed);
+    side+=clip((u-profile.head[0])/.155,-1,1)*cw;
+    if(c.part==='back')back+=u<.5?-1:1;
+ }
+ if(active.length>1){side/=active.length;back/=active.length}
+ q.elapsed+=dt;q.speed=ease(q.speed,vel,dt,.072);
+ q.still=q.contact && q.speed<.085;
+ const gentle=1-smooth01((q.speed-.56)/1.05);
+ if(part!==q.zone){q.zone=part;q.cue='';q.born=now;}
+ if(q.contact){
+  q.until=now+650;q.amount=ease(q.amount,clip(pressure*1.45,.1,1),dt,.085);
+  q.settle+=dt*(q.still?1.0:gentle);
+  if(!prev)q.settle=0;
+  if(q.speed>1.3)q.settle=Math.max(0,q.settle-dt*1.9);
+  if(!q.eyes && q.settle>.19)q.eyes=true;
+  if(q.speed>1.58 && q.settle<.15)q.eyes=false;
+ }else{
+  q.amount=ease(q.amount,0,dt,.28);
+  q.settle=Math.max(0,q.settle-dt*.45);
+  if(now>q.until)q.eyes=false;
+ }
+ if(q.amount<.002)q.amount=0;
+ q.relax=ease(q.relax,q.contact?(.12+.88*gentle)*q.amount:0,dt,q.contact?.37:1.18);
+ const closed=q.eyes?1:0;
+ mixPos=clip(mixPos+(closed?dt/.244:-dt/.31),0,1);
+ const blinkT=(q.elapsed+1.55)%({cat:5.38,dog:4.13,capybara:7.48,hamster:3.75})[S.cur];
+ q.blink=(!q.contact && now>q.until+750 && blinkT<.345)?Math.sin(Math.PI*blinkT/.345):0;
+ happyMix=DBG.noHappy?0:Math.max(smooth01(mixPos),q.blink);
+ breathT=(breathT+TAU*dt*rate*(1-.26*q.relax))%TAU;
+ const inhale=.5-.5*Math.cos(breathT);
+ q.rhythm=inhale;
+ const gain=softness(),relaxGain=gain*(.6+.4*gentle)*q.amount;
+ const nod=part==='chin'?-.024:part==='head'?.017:part==='cheek'?-.006:0;
+ leanA=ease(leanA,side*tilt*relaxGain,dt,q.contact?response:.36);
+ leanX=ease(leanX,side*reach*relaxGain,dt,q.contact?response:.34);
+ leanY=ease(leanY,(nod+(part==='chin'?.003:.0018)*Math.sin(q.elapsed*6.6))*relaxGain,dt,q.contact?response:.36);
+ q.flank=ease(q.flank,back*.013*relaxGain,dt,.15);
+ q.chest=ease(q.chest,(part==='belly'?.047:part==='back'?.033:part==='body'?.025:.011)*relaxGain,dt,.22);
+ brY=ease(brY,gain*(.009+q.chest+.043*inhale*(1+.30*q.relax)),dt,.085);
+ q.earL*=Math.exp(-dt*4.2);q.earR*=Math.exp(-dt*4.2);
+ q.foldL=gain*profile.earAmp*(Math.sin((1-q.earL)*6.15)*q.earL*.018+(part==='ear'&&side<0?.014:0)*q.amount);
+ q.foldR=gain*profile.earAmp*(Math.sin((1-q.earR)*6.15)*q.earR*.018+(part==='ear'&&side>0?.014:0)*q.amount);
+ if(q.contact && part){
+  const still=q.still && q.settle>1.45;
+  const label=q.speed>1.58?'swipe':still?'still':q.speed>.12?'glide':'lean';
+  if(q.cue!==label && now-q.born>(q.cue?480:70)){
+    const note=label==='swipe'?'조금 천천히, 손을 따라갈 수 있게요.':still?(part==='chin'?profile.nuzzle:profile.rest):lines[part][label==='glide'?1:0];
+    setFeeling(profile.name+'  ·  '+zoneTitles[part],note); q.cue=label;q.born=now;
+  }
+  if(q.still && q.settle>1.06 && !q.beat && Hap.ok()){
+    q.beat=now; Hap.tick(8,440);
+  }
+ }else if(prev){
+   q.beat=0; q.born=now; setFeeling(profile.name,q.eyes?'손길이 남은 자리에 온기가 가득해요.':profile.hello);
+ }else if(now-q.born>5300 && q.born>0 && !q.contact){
+   q.born=0;setFeeling(profile.name,profile.hello);
+ }
+ if(Snd.ambSet)Snd.ambSet((q.contact?q.amount:0)*(.02+.044*q.relax)*(.76+.24*inhale));
+ coatSound(q.speed,q.contact?q.amount:0,profile);
+ if(prev!==q.contact || !q.detail)stage.classList.toggle('greeting',q.contact);
+ q.detail=part||'idle';
+ const dot=$('pulseGlyph');if(dot)dot.style.transform='scale('+(1+gain*(.085*inhale+.15*q.relax)).toFixed(3)+')';
+}
+
+
+/* Inline icons: no font download, emoji fallback or off-site requests. */
+const lineArt={
+ paw:'<g fill="currentColor" stroke="none"><ellipse cx="4" cy="9.1" rx="2.5" ry="3.4" transform="rotate(-27 4 9)"/><ellipse cx="9.3" cy="5.1" rx="2.45" ry="3.28" transform="rotate(-11 9.3 5.1)"/><ellipse cx="15.6" cy="5.5" rx="2.55" ry="3.45" transform="rotate(15 15.6 5.5)"/><ellipse cx="20.6" cy="10.4" rx="2.26" ry="3.2" transform="rotate(29 20.6 10.4)"/><path d="M5.2 15.1c3.4-5.5 5.8-6.3 8.4-5.2s7.3 7.2 5.1 10c-2.2 3-5.2.4-7.4.4s-5.1 1.5-6.7-.5c-.9-1.3-.4-3.2.6-4.7Z"/></g>',
+ sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m2.7-9a8 8 0 0 1 0 12"/>',
+ quiet:'<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',
+ vibration:'<rect x="7.4" y="4" width="9.2" height="16" rx="2.2"/><path d="M4.3 8c-1.3 2.3-1.3 5.7 0 8M1.5 10v4m18-6c1.3 2.3 1.3 5.7 0 8m2.9-6v4M11.5 17h1"/>',
+ still:'<rect x="7" y="4" width="10" height="16" rx="2.2"/><path d="M11.5 17h1"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
+ coin:'<circle cx="12" cy="12" r="10" fill="#f6c25f" stroke="#ce8e35"/><path d="m12 5 4.5 7-4.5 7-4.5-7Z" fill="#ffedac" stroke="#e6a93f"/>',
+ heart:'<path fill="#e58a7a" stroke="none" d="M12 21C-7 9 6-2 12 6c6-8 19 3 0 15Z"/><path stroke="white" d="M5.6 9c.1-1 .7-1.6 1.7-1.7"/>',
+ hand:'<path d="M8.2 12V4.8a1.45 1.45 0 0 1 2.9 0v5.5-7a1.45 1.45 0 0 1 2.9 0v7-5.5a1.45 1.45 0 0 1 2.9 0v6-3a1.45 1.45 0 0 1 2.9 0v6c0 8.1-7.9 10.2-12.3 5L3.3 13a1.7 1.7 0 0 1 2.5-2.3L8.2 13"/>',
+ focus:'<path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4"/>',
+ back:'<path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>',
+ treat:'<g transform="rotate(-32 12 12)"><path d="M5 9C0 8 2 2 6 4c3-3 6 2 3 4h6c-3-2 0-7 3-4 4-2 6 4 1 5 4 4 .3 7-2 5-2 2-5 0-2-3H9c2 3-1 5-3 3-3 2-6-2-1-5Z" fill="#edc388" transform="translate(0 3)"/></g>',
+ toy:'<circle cx="11" cy="11" r="8" fill="#abd5c3"/><path d="M4 8c3.5 0 9 5 9 10M7 4c4 1 10 6 10 11M5 16l3-5m3-4 3-3m4 12c-3 7 3 3 4 6"/>',
+ bonus2x:'<path d="M12 20C-6 8 6-1 12 6c6-7 18 2 0 14Z" fill="#ef9e94"/><path d="M6 8q1-2 3-1" stroke="#fff8ee"/>',
+ bonusgift:'<rect x="4.7" y="9" width="14.6" height="11" rx="2" fill="#cfc1e8"/><rect x="3.3" y="7.5" width="17.4" height="4" rx="1.5" fill="#e2d2ff"/><path d="M12 19.5V8C1 8 8-3 12 8c4-11 11 0 0 0Z" fill="#d7bce5"/>',
+ photo:'<path d="M3 8c0-1 1-2 2-2h3l1.5-2h5L16 6h3c1 0 2 1 2 2v10c0 1-1 2-2 2H5c-1 0-2-1-2-2Z"/><circle cx="12" cy="12.5" r="4"/>'};
+function icon(type,sz=20){return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+lineArt[type]+'</svg>'}
+function handPrefs(){
+ handToggle.innerHTML=icon('hand',17)+'<span>'+(S.bare?'손 숨김':assistOn?'두 손':'한 손')+'</span>';
+ handToggle.setAttribute('aria-label','손 표시 전환: '+(S.bare?'손 숨김':assistOn?'두 손':'한 손'));
+}
+function syncControls(){
+ for(const [id,flag,yes,no] of [['soundBtn',Snd.on,'sound','quiet'],['hapticBtn',Hap.on,'vibration','still']]){
+  const btn=$(id);
+  const available=id!=='hapticBtn'||Hap.supported();
+  btn.innerHTML=icon(flag&&available?yes:no,20);
+  btn.setAttribute('aria-pressed',String(!!flag&&available));
+  btn.classList.toggle('off',!flag||!available);
+  if(id==='hapticBtn')btn.title=available?'손끝 진동 켜기/끄기':'이 브라우저에서는 손끝 진동을 지원하지 않아요.';
+ }
+}
+function startGentle(){
+ document.querySelector('.brand').innerHTML=icon('paw',25)+'<b>몽글몽글</b><i>힐링펫</i>';
+ document.querySelector('.coin em').innerHTML=icon('coin',19);
+ $('infoBtn').innerHTML=icon('info');
+ document.querySelector('.dialogue-heart').innerHTML=icon('heart',27);
+ document.querySelectorAll('.act').forEach(el=>el.querySelector('.ai').innerHTML=icon(el.dataset.act,26));
+ document.querySelectorAll('.tab').forEach(el=>{
+   const k=el.dataset.id,art=el.querySelector('.te');
+   if(k==='custom')art.innerHTML=icon('photo',23);
+   else {const im=document.createElement('img');im.alt='';im.src=IMG[k].base;art.replaceChildren(im)}
+ });
+ $('focusToggle').innerHTML=icon('focus',18)+'<span>가까이</span>';
+ $('focusToggle').addEventListener('click',()=>{
+  releaseAll();
+  const active=$('app').classList.toggle('focus');
+  $('focusToggle').innerHTML=icon(active?'back':'focus',18)+'<span>'+(active?'돌아가기':'가까이')+'</span>';
+  $('focusToggle').setAttribute('aria-pressed',String(active));
+  sizeStage();
+ });
+ $('hapticBtn').addEventListener('click',syncControls);
+ $('soundBtn').addEventListener('click',()=>{
+   syncControls();if(!Snd.on){stopFur();Snd.ambSet(0);}
+   if(Snd.ctx && Snd.master)Snd.master.gain.setTargetAtTime(Snd.on?.50:0,Snd.ctx.currentTime,.02);
+ });
+ syncControls();handPrefs();
+ window.addEventListener('blur',releaseAll);
+ window.addEventListener('pagehide',releaseAll);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+ stage.addEventListener('lostpointercapture',onCancel);
+ const resize=()=>{if(W!==Math.round(stage.getBoundingClientRect().width)||H!==Math.round(stage.getBoundingClientRect().height))sizeStage()};
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+}
+
+
 /* ============================ boot ============================ */
 function boot(){
   buildTabs();
   preloadPets();
   loadHands();
   syncAssistUI();
-  if(!GL.init()) toast('이 브라우저에서는 스퀴시 변형이 지원되지 않아요');
+  if(!GL.init()) toast('이 기기에서는 간편 터치로 열었어요.');
   sizeStage();
   shownPet = null;
   selectPet(S.cur, true);
@@ -4110,7 +4490,7 @@ function boot(){
   $('hapticBtn').classList.toggle('off', !Hap.on);
   updateDoubleBadge();
   if(S.seenHint) hintEl.classList.add('hide');
-  setTimeout(()=> say(petById(S.cur).intro, 3600), 500);
+  startGentle();
   requestAnimationFrame(frame);
   window.addEventListener('resize', ()=> sizeStage());
   window.addEventListener('orientationchange', ()=> setTimeout(sizeStage, 200));
@@ -4127,15 +4507,17 @@ window.__petgame = {
     let press = 0, hold = 0;
     for(const c of cstore.values()){ if(c.press > press) press = c.press; if(c.hold > hold) hold = c.hold; }
     return {
-      renderer: 'webgl-mochi-v10',
-      version: 'v10',
+      renderer: GL.st.ok?'webgl-gentle-touch':'canvas-gentle-touch',
+      touch:{...comfort},
+      version: 'soft-touch-20261216',
+      digits:handList.filter(h=>h.geom&&h.alpha>.05).map(h=>({side:h.side,lead:DIGIT_NAME[h.geom.lead],virtual:h.virtual,points:h.geom.points.map((p,i)=>({name:DIGIT_NAME[i],x:p.x,y:p.y,load:p.load,curl:h.digits[i].c,joints:[...h.digits[i].sy]}))})),
       warp: true, mesh: null, webgl: !!(GL.st.ok), glErr: GL.st.err || '',
       maskOn: !!(GL.st.tex[Pet.id] && GL.st.tex[Pet.id].mask),
       maskCover: +(maskCoverage(Pet.id) * 100).toFixed(1),
       dents: dentList().map(d=>({part:d.part, u:+d.u.toFixed(4), v:+d.v.toFixed(4),
         R:d.R, press:+d.press.toFixed(3), drag:+(d.drag||0).toFixed(4),
         pull: [+(d.pullX||0).toFixed(4), +(d.pullY||0).toFixed(4)], Rp:d.Rp,
-        virtual:!!d.virtual})),
+        virtual:!!d.virtual,digit:d.digit})),
       glFrames: GL.st.frames,
       ready: Pet.ready, happy: !!Pet.happy, hand: HAND.ready,
       W, H, DPR,
@@ -4144,7 +4526,7 @@ window.__petgame = {
       contacts: contacts.map(c=>({part:c.part, x:Math.round(c.x), y:Math.round(c.y),
         press:+c.press.toFixed(3), hold:+c.hold.toFixed(2), act:+c.act.toFixed(2), virtual:!!c.virtual})),
       press:+press.toFixed(3), hold:+hold.toFixed(2),
-      lean: {deg:+(leanA*57.29578).toFixed(3), x:+leanX.toFixed(2), y:+leanY.toFixed(2)},
+      lean: {deg:+(leanA*57.29578).toFixed(3), x:+leanX.toFixed(4), y:+leanY.toFixed(4)},
       breath: {x:+brX.toFixed(5), y:+brY.toFixed(5)},
       happyMix: +happyMix.toFixed(3),
       combs: combs.length,
@@ -4212,16 +4594,15 @@ window.__petgame = {
     spd: +HANDF.spd.toFixed(3), w: +HANDF.w.toFixed(3),
     pos: handList.map(h=>({side:h.side, x:+h.x.toFixed(1), y:+h.y.toFixed(1),
       sc:+h.scale.toFixed(3), a:+h.alpha.toFixed(2), press:+h.press.toFixed(3)})),
-    amp: handList.map(h=>+handFingerAmp(h).toFixed(4)),
-    bend: HANDF.list.map(F=>({name:HAND_FINGERS[HANDF.list.indexOf(F)].name,
-      a: (F.a||[0,0,0]).map(v=>+(v*57.29578).toFixed(2))}))
+    amp: handList.map(h=>h.digits.map(f=>f.c)),
+    bend: (handList.find(h=>h.live)||hands.L).digits.map((f,i)=>({name:DIGIT_NAME[i],a:f.a.map(v=>+(v*57.29578).toFixed(2))}))
   }),
   /* test-only: hold the knuckle pose still (amp 0 = straight) */
   fingerPose(amp, w){
     HANDF.force = (amp === null || amp === undefined) ? null : {amp: amp, w: w || 0};
     return HANDF.force;
   },
-  version: 'v10-chin-touch',
+  version: 'soft-touch-20261216',
   /* test-only: advance the springs by a fixed dt without waiting for animation frames */
   stepSpring(dt, n){
     dt = dt || 1/60; n = n || 1;
@@ -4398,6 +4779,17 @@ window.__petgame = {
   }
 };
 
+
+  var modal = document.getElementById('infoModal');
+  var openBtn = document.getElementById('infoBtn');
+  var closeBtn = document.getElementById('infoClose');
+  if (!modal || !openBtn) return;
+  function show() { modal.classList.add('show'); }
+  function hide() { modal.classList.remove('show'); }
+  openBtn.addEventListener('click', function (e) { e.preventDefault(); show(); });
+  if (closeBtn) closeBtn.addEventListener('click', hide);
+  modal.addEventListener('click', function (e) { if (e.target === modal) hide(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
 
 /* ============================================================================
    🏆 랭킹 — Firebase Realtime Database 연동 (v1.0.4)
