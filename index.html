@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#FDF8EE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="healing-pet-release" content="soft-touch-20261216">
+<meta name="healing-pet-release" content="memory-album-20261216">
 <title>몽글몽글 힐링 펫</title>
 
 <!-- ===================== PWA / 스토어 메타 (배포 패키지 추가분) ===================== -->
@@ -587,6 +587,42 @@ header .hud{gap:3px;flex-shrink:0}
 @media(max-width:390px){header .brand i{display:none}header .brand{gap:3px}header .brand b{font-size:clamp(15px,4.5vw,19px)}header .brand svg{width:21px}header .hud{gap:2px}header .iconbtn{width:33px}}
 @media(max-width:340px){header .brand svg{width:17px}header .iconbtn{width:30px}header .coin{gap:2px;margin-right:0;padding-inline:4px}}
 
+#shutter,#album button{touch-action:manipulation;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:750;letter-spacing:-.3px;color:#355745;border:0;box-shadow:none}
+#shutter{position:absolute;z-index:8;right:12px;bottom:12px;padding:0 13px;gap:6px;height:39px;font-size:12px;border:1px solid #ffffffa8;box-shadow:0 2px 9px #5632191c;border-radius:22px;background:#fffbeeeb;backdrop-filter:blur(8px)}
+#shutter svg{flex:none}
+#app.custom #shutter{display:none}
+#album{width:min(382px,94vw);max-width:100%;max-height:95vh;max-height:95dvh;padding:0;border:0;color:#314f41;background:#f9f4e9;border-radius:27px;box-shadow:0 14px 48px #33241026;overscroll-behavior:contain}
+#album::backdrop{background:#2d251d73;backdrop-filter:blur(4px)}
+#album .sleeve{padding:16px 21px 19px;overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.albumTop,.pocketsTitle,#album figcaption{display:flex;justify-content:space-between;align-items:center}
+.albumTop strong{font-size:20px;letter-spacing:-.7px}
+#album #leaveAlbum{height:36px;width:36px;border-radius:50%;color:#665746;background:#ece5d9}
+#album button:focus-visible,#shutter:focus-visible{outline:3px solid #65a97e;outline-offset:2px}
+#album button:active,#shutter:active{transform:scale(.965)}
+#album #instant{background:#fffef9;padding:10px 10px 0;border-radius:6px;box-shadow:0 3px 11px #77542e1e,0 1px 1px #99642721;position:relative;transform:rotate(-1.4deg);margin:7px auto 6px;width:min(95%,39vh);width:min(95%,39dvh);min-width:min(210px,90%)}
+#instant:before{content:"";position:absolute;width:28%;height:25px;top:-11px;left:36%;transform:rotate(5deg);background:repeating-linear-gradient(45deg,#c9d7bb95 0 5px,#f4f3db88 5px 10px),#cbdcb4a1;clip-path:polygon(0 0,100% 0,98% 35%,100% 50%,98% 70%,100% 100%,0 100%,2% 75%,0 50%,2% 25%)}
+#instantPic{display:block;background:#dfd2bc;object-fit:cover;width:100%;aspect-ratio:1;border-radius:2px}
+#album figcaption{padding:10px 4px 11px;gap:6px;font-size:15px;line-height:1.35;letter-spacing:-.5px}
+#album figcaption small{display:block;font-size:11px;color:#866e58;letter-spacing:.1px;margin-top:3px}
+#seal{display:grid;place-items:center;flex:none;border:1px dashed currentColor;width:37px;height:37px;color:#cf876d;transform:rotate(13deg);border-radius:50%}
+.pocketsTitle{font-size:13px;color:#64503f;margin-top:5px}
+#capacity{font-size:12px;color:#61755f;font-weight:750}
+#pockets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#pockets button,#pockets .empty{display:grid;place-items:center;border-radius:12px;background:#fffdf6;position:relative;aspect-ratio:1;min-height:0;min-width:0;width:100%;padding:3px;box-shadow:0 1px 4px #67493122}
+#pockets button[aria-pressed=true]{outline:2px solid #527b60;outline-offset:1px}
+#pockets img{width:100%;height:100%;border-radius:9px;object-fit:cover}
+#pockets .empty{border:1px dashed #cdbda5;background:#f3ecdf;color:#cabda7;box-shadow:none}
+#albumNote{text-align:center;color:#735e4c;font-size:12px;line-height:1.35;letter-spacing:-.25px;word-break:keep-all}
+#albumActions{display:grid;grid-template-columns:1fr 1.65fr;gap:10px}
+#albumActions button{height:47px;border-radius:15px;background:#e9e4d7;font-size:14px}
+#albumActions #keepShot{color:white;background:#3a654e}
+#albumActions #keepShot.remove{color:#9b482f;background:#f3e0d6}
+#albumActions #keepShot:disabled{background:#e2dccf;color:#796753}
+@media(max-height:700px){#album .sleeve{padding:10px 17px 14px;gap:8px}#album #instant{width:min(85%,36vh);min-width:185px}#album figcaption{padding:7px 3px;font-size:13px}#seal{width:31px;height:31px}#pockets{margin:auto;width:min(99%,44vh)}#albumActions button{height:42px}}
+@media(max-height:540px) and (orientation:landscape){#album{width:min(640px,94vw)}#album .sleeve{display:grid;grid-template-columns:1fr 1.05fr;column-gap:21px;align-items:center}#album #instant{grid-column:1;grid-row:1/6;width:min(95%,66vh)}#album .albumTop{grid-column:2}#pockets{width:100%;gap:6px}}
+#albumActions.stored #backToPet{order:2;background:#3a654e;color:#fff}
+#albumActions.stored #keepShot{order:1;font-size:12px;color:#88503d;background:#efe3d7}
+
 </style>
 </head>
 <body>
@@ -614,6 +650,7 @@ header .hud{gap:3px;flex-shrink:0}
     <canvas id="fx"></canvas>
     
     <button class="handtoggle on" id="handToggle" aria-label="두 손 쓰다듬기"><span class="ic">👐</span>두 손 <span class="st" id="handSt">ON</span></button>
+    <button id="shutter" aria-label="추억 앨범 열기">추억 앨범</button>
     <button id="focusToggle" aria-pressed="false">가까이</button>
     <div class="combo" id="combo">💗 연속 <b id="comboNum">0</b></div>
     <div class="dblbadge" id="dblBadge">애정도 ×2 · <b id="dblLeft">60</b>초</div>
@@ -685,15 +722,30 @@ header .hud{gap:3px;flex-shrink:0}
   </div>
 </div>
 
+<dialog id="album" aria-labelledby="albumTitle">
+  <div class="sleeve">
+    <div class="albumTop"><strong id="albumTitle">추억 앨범</strong><button id="leaveAlbum" type="button" aria-label="닫기" autofocus><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 4L16 16M4 16L16 4"/></svg></button></div>
+    <figure id="instant">
+      <img alt="" id="instantPic">
+      <figcaption><div><strong id="caption"></strong><small id="memoryDate"></small></div><span id="seal" aria-hidden="true"></span></figcaption>
+    </figure>
+    <div class="pocketsTitle"><strong>간직한 순간</strong><span id="capacity"></span></div>
+    <div id="pockets" role="group" aria-label="간직한 사진"></div>
+    <div id="albumNote" role="status"></div>
+    <div id="albumActions"><button id="backToPet" type="button"></button><button id="keepShot" type="button"></button></div>
+  </div>
+</dialog>
+
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
   <div class="infocard">
     <div class="ihead"><b id="infoTitle">몽글몽글 힐링 펫</b><button class="iclose" id="infoClose" aria-label="닫기">✕</button></div>
-    <p class="iver">v1.2.0 · 말캉한 손길 · 🏆 랭킹 · 웹앱(PWA) · 오프라인 플레이</p>
+    <p class="iver">v1.2.1 · 추억 앨범 · 말캉한 손길 · 🏆 랭킹 · 웹앱(PWA) · 오프라인 플레이</p>
     <p class="itxt">말랑말랑 아기 동물을 쓰다듬고 주무르는 타바 스퀴시 힐링 게임.<br>
       애정도·코인·설정은 이 기기 안에만 저장돼요. 🏆 랭킹에 참여하면 닉네임과 하트 점수만 서버로 전송돼요.</p>
     <p class="itxt">볼에서 턱까지 천천히 문지르면 손가락 마디가 따라 움직여요. 손을 떼면 눌린 자리가 부드럽게 돌아와요. 왼쪽 위 버튼으로 한 손·두 손·손 숨김을 바꿔 보세요.</p>
     <p class="itxt">손끝 진동은 지원되는 기기에서만 작동해요. 위쪽의 휴대전화 버튼으로 켜고 끌 수 있어요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
+    <p class="itxt">오른쪽 아래 추억 앨범을 누르면 지금 표정을 담아요. 네 동물의 사진을 합쳐 네 장까지 이 브라우저에 보관할 수 있어요. ‘내 사진’은 앨범에 담지 않아요.</p>
     <p class="ifoot">© 2026 몽글몽글 힐링 펫</p>
   </div>
 </div>
@@ -3713,7 +3765,8 @@ function frame(now){
   if(touchProfiles[S.cur])bodyStep(now,dt);
   else{ happyMix=0;brY=0;Snd.ambSet(held?.025:0); }
   handStep(dt, now);
-  drawPet();                       // WebGL: the photo, the hollow and the drawn-out fur
+  drawPet();
+  if(albumPending) exposeMemory(); // WebGL: the photo, the hollow and the drawn-out fur
 
   ctx.clearRect(0,0,W,H);
   if(!DBG.noOverlay) drawPhotoOverlays(ctx);
@@ -4472,6 +4525,111 @@ function startGentle(){
 }
 
 
+/* Memory album: only a user-chosen game frame may be kept. No device camera,
+   hand/controls/FX, custom uploads, score changes or external requests. */
+const albumEl=$('album'),albumKey='monggle_memory_album_v1';
+const albumPets=['cat','dog','capybara','hamster'];
+let albumPending=null,previewShot=null,chosenShot=null,savedShots=[],confirmErase=false;
+$('shutter').innerHTML=icon('photo',18)+'<span>추억 앨범</span>';
+$('seal').innerHTML=icon('paw',22);
+function readAlbum(){
+  const raw=localStorage.getItem(albumKey);
+  if(raw===null)return [];
+  const shots=JSON.parse(raw);
+  if(!Array.isArray(shots)||shots.length>4||!shots.every(s=>s&&albumPets.includes(s.pet)&&
+      Number.isSafeInteger(s.at)&&Number.isFinite(new Date(s.at).getTime())&&typeof s.data==='string'&&
+      s.data.length<600000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+\/=]+$/.test(s.data)))throw Error('invalid album');
+  return shots;
+}
+const idleCaptions={cat:'가만히 눈을 맞춘 날',dog:'꼬리가 들썩이는 날',capybara:'느긋한 숨 한 모금',hamster:'두 볼 가득 작은 행복'};
+const happyCaptions={cat:'골골골, 눈이 사르르',dog:'쓰담쓰담, 기분 좋은 날',capybara:'스르르 잠이 드는 순간',hamster:'말랑한 볼에 닿은 손길'};
+function dateLine(s){
+  const d=new Date(s.at),pad=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'. '+pad(d.getMonth()+1)+'. '+pad(d.getDate())+'  ·  '+petById(s.pet).name;
+}
+function showPocket(shot=null,note=''){
+  chosenShot=shot; confirmErase=false;
+  const s=shot||previewShot,btn=$('keepShot'),full=savedShots.length===4;
+  $('caption').textContent=(s.happy?happyCaptions:idleCaptions)[s.pet];
+  $('memoryDate').textContent=dateLine(s);
+  $('instantPic').src=s.data;
+  $('instantPic').alt=petById(s.pet).name+' · '+$('caption').textContent;
+  $('capacity').textContent=savedShots.length+' / 4';
+  $('pockets').replaceChildren();
+  for(let i=0;i<4;i++){
+    const x=savedShots[i],el=document.createElement(x?'button':'div');
+    if(x){
+      const img=new Image();img.alt='';img.src=x.data;el.append(img);
+      el.setAttribute('aria-label',(i+1)+'번째 사진 · '+dateLine(x));
+      el.setAttribute('aria-pressed',String(x===shot));
+      el.addEventListener('click',()=>{showPocket(x);$('pockets').children[i]?.focus({preventScroll:true})});
+    }else{ el.className='empty';el.innerHTML=icon('paw',21);el.setAttribute('aria-hidden','true'); }
+    $('pockets').append(el);
+  }
+  $('backToPet').textContent=shot?'돌아가기':'다시 찍기';
+  btn.disabled=!shot&&full;btn.classList.toggle('remove',!!shot);$('albumActions').classList.toggle('stored',!!shot);
+  btn.textContent=shot?'이 사진 지우기':'앨범에 담기';
+  $('albumNote').textContent=note||(shot?'이 브라우저에만 저장된 사진이에요.':full?'사진을 한 장 골라 지우면 새로 담을 수 있어요.':'이 브라우저에만 사진을 간직해요.');
+}
+function exposeMemory(){
+  const target=albumPending;albumPending=null;
+  if(target!==S.cur||target!==Pet.id||!Pet.ready||!albumPets.includes(target)||CUSTOM.open||GL.st.lost)return;
+  const c=$('petCanvas');
+  if(!c?.width||!c.height)return;
+  try{
+    // Draw from the just-rendered animal layer, not a DOM or camera capture.
+    const s=document.createElement('canvas'),n=Math.min(c.width,c.height);
+    s.width=s.height=Math.min(672,n);
+    const g=s.getContext('2d'),head=touchProfiles[target].head;
+    const x=clip((VIEW.x0+VIEW.draw*head[0])*c.width/W-.5*n,0,c.width-n);
+    const y=clip((VIEW.y0+VIEW.draw*head[1])*c.height/H-.395*n,0,c.height-n);
+    g.fillStyle='#e6d3b9';g.fillRect(0,0,s.width,s.height);
+    g.imageSmoothingQuality='high';
+    g.drawImage(c,x,y,n,n,0,0,s.width,s.height);
+    previewShot={pet:target,at:Date.now(),happy:happyMix>.58,data:s.toDataURL('image/jpeg',.91)};
+    if(!previewShot.data.startsWith('data:image/jpeg;')||previewShot.data.length>=600000)throw Error('capture');
+  }catch(e){toast('사진을 담지 못했어요. 다시 시도해 주세요.');return}
+  releaseAll();
+  try{savedShots=readAlbum();showPocket()}catch(e){savedShots=[];showPocket(null,'앨범을 읽지 못했어요. 브라우저 저장 설정을 확인해 주세요.');$('keepShot').disabled=true}
+  albumEl.showModal();
+}
+$('shutter').addEventListener('click',()=>{
+  if(albumEl.open||albumPending||CUSTOM.open||!albumPets.includes(S.cur))return;
+  if(!Pet.ready||Pet.id!==S.cur||GL.st.lost){toast('친구가 준비되면 다시 눌러 주세요.');return}
+  albumPending=S.cur;
+});
+$('leaveAlbum').addEventListener('click',()=>albumEl.close());
+albumEl.addEventListener('close',()=>{previewShot=chosenShot=null;savedShots=[];confirmErase=false;$('instantPic').removeAttribute('src');$('pockets').replaceChildren()});
+$('backToPet').addEventListener('click',()=>{
+  if(confirmErase){showPocket(chosenShot);return}
+  if(chosenShot&&savedShots.includes(previewShot))albumEl.close();
+  else if(chosenShot)showPocket();
+  else albumEl.close();
+});
+$('keepShot').addEventListener('click',()=>{
+  if(!previewShot)return;
+  if(chosenShot&&!confirmErase){
+    confirmErase=true;$('albumActions').classList.remove('stored');$('albumNote').textContent='한 번 지우면 되돌릴 수 없어요. 지울까요?';
+    $('backToPet').textContent='취소';$('keepShot').textContent='네, 지울게요';return;
+  }
+  try{
+    const disk=readAlbum();
+    if(JSON.stringify(disk)!==JSON.stringify(savedShots)){
+      savedShots=disk;showPocket(null,'다른 창에서 앨범이 바뀌었어요. 다시 골라 주세요.');return;
+    }
+    if(chosenShot){
+      const rem=savedShots.filter(x=>x!==chosenShot);
+      localStorage.setItem(albumKey,JSON.stringify(rem));savedShots=rem;
+      if(savedShots.includes(previewShot))showPocket(previewShot,'사진을 지웠어요.');
+      else showPocket(null,'사진을 지웠어요.');
+    }else if(savedShots.length<4){
+      const plus=[previewShot,...savedShots];
+      localStorage.setItem(albumKey,JSON.stringify(plus));savedShots=plus;
+      showPocket(previewShot,'이 브라우저의 앨범에 담았어요.');
+    }
+  }catch(e){$('albumNote').textContent='저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.'}
+});
+
 /* ============================ boot ============================ */
 function boot(){
   buildTabs();
@@ -4509,7 +4667,7 @@ window.__petgame = {
     return {
       renderer: GL.st.ok?'webgl-gentle-touch':'canvas-gentle-touch',
       touch:{...comfort},
-      version: 'soft-touch-20261216',
+      version: 'memory-album-20261216',
       digits:handList.filter(h=>h.geom&&h.alpha>.05).map(h=>({side:h.side,lead:DIGIT_NAME[h.geom.lead],virtual:h.virtual,points:h.geom.points.map((p,i)=>({name:DIGIT_NAME[i],x:p.x,y:p.y,load:p.load,curl:h.digits[i].c,joints:[...h.digits[i].sy]}))})),
       warp: true, mesh: null, webgl: !!(GL.st.ok), glErr: GL.st.err || '',
       maskOn: !!(GL.st.tex[Pet.id] && GL.st.tex[Pet.id].mask),
@@ -4602,7 +4760,7 @@ window.__petgame = {
     HANDF.force = (amp === null || amp === undefined) ? null : {amp: amp, w: w || 0};
     return HANDF.force;
   },
-  version: 'soft-touch-20261216',
+  version: 'memory-album-20261216',
   /* test-only: advance the springs by a fixed dt without waiting for animation frames */
   stepSpring(dt, n){
     dt = dt || 1/60; n = n || 1;
