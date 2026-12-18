@@ -5360,5 +5360,281 @@ const Rank = (function () {
   } catch (e) {}
 })();
 </script>
+<!-- ===================== 방치형 성장 레이어 (추가분) =====================
+     기존 게임 위에 얹은 별도 레이어입니다. 기존 UI·펫·손·소리·저장 데이터는
+     건드리지 않고, 자체 localStorage 키(monggle_idle_v1)만 사용합니다.
+     · 쓰다듬기(펫 영역 터치·문지르기) → 젤리 적립
+     · 초당 자동 젤리 / 강화 구매 / 알 부화 친구 / 방치(오프라인) 보상 -->
+<style>
+  #hpIdlePill{position:fixed;left:12px;bottom:258px;z-index:60;border:0;cursor:pointer;
+    background:rgba(255,250,240,.94);color:#5b4636;border-radius:999px;padding:9px 14px;
+    font:700 14px/1.2 system-ui,-apple-system,'Malgun Gothic',sans-serif;
+    box-shadow:0 4px 14px rgba(120,80,40,.25);display:flex;gap:6px;align-items:center}
+  #hpIdlePill small{font-weight:600;color:#a07a55;font-size:11px}
+  #hpIdlePill:active{transform:scale(.96)}
+  #hpIdlePanel{position:fixed;inset:0;z-index:70;display:none;background:rgba(60,40,25,.45)}
+  #hpIdlePanel.open{display:block}
+  #hpIdleSheet{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;
+    background:#fffaf0;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+    font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#5b4636;
+    box-shadow:0 -8px 30px rgba(90,60,30,.3)}
+  #hpIdleSheet h2{margin:0 0 4px;font-size:19px}
+  #hpIdleSheet .sub{color:#a07a55;font-size:13px;margin-bottom:12px}
+  .hpIdleRow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f0e2cc;
+    border-radius:16px;padding:12px;margin:8px 0}
+  .hpIdleRow .ic{font-size:26px;width:38px;text-align:center}
+  .hpIdleRow .tx{flex:1;min-width:0}
+  .hpIdleRow .tx b{font-size:15px}
+  .hpIdleRow .tx div{font-size:12px;color:#a07a55;margin-top:2px}
+  .hpIdleBuy{border:0;cursor:pointer;border-radius:12px;padding:10px 12px;white-space:nowrap;
+    background:#ffb84d;color:#fff;font:700 13px system-ui,sans-serif;box-shadow:0 3px 8px rgba(220,140,40,.35)}
+  .hpIdleBuy:disabled{background:#e8dcc8;color:#b39a7a;box-shadow:none;cursor:default}
+  #hpIdleClose{position:absolute;top:12px;right:14px;border:0;background:#f3e7d3;color:#8a6a4a;
+    width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer}
+  #hpIdleFriends{font-size:14px;line-height:1.9}
+  #hpIdleMsg{min-height:20px;text-align:center;font-weight:700;color:#e08a2e;margin-top:8px}
+  .hpIdleFloat{position:fixed;z-index:65;pointer-events:none;font:800 16px system-ui,sans-serif;
+    color:#f08c1e;text-shadow:0 1px 0 #fff;animation:hpIdleUp 1s ease-out forwards}
+  @keyframes hpIdleUp{to{transform:translateY(-52px);opacity:0}}
+  .hpIdleFriend{position:fixed;z-index:55;pointer-events:none;font-size:30px;
+    filter:drop-shadow(0 3px 4px rgba(90,60,30,.3));transition:left 4s ease-in-out,bottom 4s ease-in-out}
+  #hpIdleOffline{position:fixed;inset:0;z-index:80;display:none;background:rgba(60,40,25,.5);
+    align-items:center;justify-content:center;padding:24px}
+  #hpIdleOffline.open{display:flex}
+  #hpIdleOffline .card{background:#fffaf0;border-radius:22px;padding:26px 22px;text-align:center;
+    font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#5b4636;max-width:340px;width:100%;
+    box-shadow:0 12px 40px rgba(90,60,30,.35)}
+  #hpIdleOffline .big{font-size:30px;font-weight:800;color:#f08c1e;margin:8px 0}
+</style>
+<button id="hpIdlePill" type="button" aria-label="젤리 성장 열기">🍬 <span id="hpIdleJelly">0</span><small id="hpIdleRate"></small></button>
+<div id="hpIdlePanel" role="dialog" aria-label="젤리 성장">
+  <div id="hpIdleSheet">
+    <button id="hpIdleClose" type="button" aria-label="닫기">✕</button>
+    <h2>🍬 젤리 성장</h2>
+    <div class="sub" id="hpIdleSub"></div>
+    <div id="hpIdleRows"></div>
+    <div class="hpIdleRow">
+      <div class="ic">🥚</div>
+      <div class="tx"><b>친구 알 부화</b><div>새 친구가 와서 초당 젤리를 모아줘요 (희귀 친구일수록 많이!)</div></div>
+      <button class="hpIdleBuy" id="hpIdleEgg" type="button"></button>
+    </div>
+    <div id="hpIdleFriends"></div>
+    <div id="hpIdleMsg"></div>
+  </div>
+</div>
+<div id="hpIdleOffline">
+  <div class="card">
+    <div style="font-size:40px">🍬</div>
+    <b>자리 비운 동안 모였어요!</b>
+    <div class="big" id="hpIdleOfflineAmt"></div>
+    <div id="hpIdleOfflineSub" style="color:#a07a55;font-size:13px;margin-bottom:16px"></div>
+    <button class="hpIdleBuy" id="hpIdleClaim" type="button" style="font-size:15px;padding:12px 28px">받기</button>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'monggle_idle_v1';
+  var FRIENDS = [
+    { e: '🐣', n: '병아리', r: 'N', p: 2, w: 40 },
+    { e: '🐰', n: '토끼', r: 'N', p: 2, w: 30 },
+    { e: '🐶', n: '강아지', r: 'R', p: 4, w: 15 },
+    { e: '🐱', n: '고양이', r: 'R', p: 4, w: 10 },
+    { e: '🦊', n: '여우', r: 'SR', p: 9, w: 4 },
+    { e: '🐼', n: '판다', r: 'SSR', p: 20, w: 1 }
+  ];
+  var UPGRADES = [
+    { id: 'tap', ic: '🖐️', name: '부드러운 손', desc: '쓰다듬을 때마다 젤리 +1', base: 30, grow: 1.6 },
+    { id: 'auto', ic: '🤖', name: '자동 쓰다듬기', desc: '초당 젤리 +1', base: 50, grow: 1.7 },
+    { id: 'basket', ic: '🧺', name: '젤리 바구니', desc: '초당 젤리 +5', base: 400, grow: 1.85 }
+  ];
+  var EGG_BASE = 200;
+
+  var S = { jelly: 0, total: 0, lv: { tap: 0, auto: 0, basket: 0 }, friends: [], last: Date.now() };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && typeof o === 'object') {
+        S.jelly = +o.jelly || 0; S.total = +o.total || 0;
+        if (o.lv) for (var k in S.lv) S.lv[k] = Math.max(0, Math.floor(+o.lv[k] || 0));
+        if (Array.isArray(o.friends)) S.friends = o.friends.filter(function (f) { return f && f.e; }).slice(0, 60);
+        S.last = +o.last || Date.now();
+      }
+    }
+  } catch (e) {}
+
+  function tapPower() { return 1 + S.lv.tap; }
+  function perSec() {
+    var v = S.lv.auto + S.lv.basket * 5;
+    for (var i = 0; i < S.friends.length; i++) v += +S.friends[i].p || 0;
+    return v;
+  }
+  function cost(u) { return Math.ceil(u.base * Math.pow(u.grow, S.lv[u.id])); }
+  function eggCost() { return Math.ceil(EGG_BASE * Math.pow(1.55, S.friends.length)); }
+  function fmt(n) { return Math.floor(n).toLocaleString('ko-KR'); }
+
+  var saveT = null;
+  function save() {
+    if (saveT) return;
+    saveT = setTimeout(function () {
+      saveT = null; S.last = Date.now();
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    }, 300);
+  }
+  function add(n) { S.jelly += n; S.total += n; save(); render(); }
+
+  var pill = document.getElementById('hpIdlePill');
+  var jellyEl = document.getElementById('hpIdleJelly');
+  var rateEl = document.getElementById('hpIdleRate');
+  var panel = document.getElementById('hpIdlePanel');
+  var subEl = document.getElementById('hpIdleSub');
+  var rowsEl = document.getElementById('hpIdleRows');
+  var eggBtn = document.getElementById('hpIdleEgg');
+  var friendsEl = document.getElementById('hpIdleFriends');
+  var msgEl = document.getElementById('hpIdleMsg');
+
+  UPGRADES.forEach(function (u) {
+    var row = document.createElement('div');
+    row.className = 'hpIdleRow';
+    row.innerHTML = '<div class="ic">' + u.ic + '</div><div class="tx"><b></b><div></div></div>';
+    var btn = document.createElement('button');
+    btn.className = 'hpIdleBuy'; btn.type = 'button';
+    btn.addEventListener('click', function () {
+      var c = cost(u);
+      if (S.jelly < c) return;
+      S.jelly -= c; S.lv[u.id]++; save(); render();
+      msg(u.name + ' Lv.' + S.lv[u.id] + ' 달성! 🎉');
+    });
+    row.appendChild(btn);
+    u._title = row.querySelector('b'); u._desc = row.querySelector('.tx div'); u._btn = btn;
+    rowsEl.appendChild(row);
+  });
+
+  function msg(t) { msgEl.textContent = t; }
+
+  function render() {
+    jellyEl.textContent = fmt(S.jelly);
+    var ps = perSec();
+    rateEl.textContent = ps > 0 ? '+' + fmt(ps) + '/초' : '';
+    subEl.textContent = '젤리 ' + fmt(S.jelly) + '개 · 쓰다듬기 +' + fmt(tapPower()) +
+      ' · 자동 +' + fmt(ps) + '/초 · 누적 ' + fmt(S.total) + '개';
+    UPGRADES.forEach(function (u) {
+      u._title.textContent = u.name + (S.lv[u.id] ? ' Lv.' + S.lv[u.id] : '');
+      u._desc.textContent = u.desc;
+      var c = cost(u);
+      u._btn.textContent = '🍬 ' + fmt(c);
+      u._btn.disabled = S.jelly < c;
+    });
+    var ec = eggCost();
+    eggBtn.textContent = '🍬 ' + fmt(ec);
+    eggBtn.disabled = S.jelly < ec;
+    friendsEl.innerHTML = S.friends.length
+      ? '<b>함께하는 친구 ' + S.friends.length + '마리</b><br>' +
+        S.friends.map(function (f) { return f.e + ' ' + f.n + ' (' + f.r + ', +' + f.p + '/초)'; }).join(' · ')
+      : '아직 친구가 없어요. 알을 부화시켜 보세요!';
+  }
+
+  /* 친구들을 화면 아래쪽에서 돌아다니게 (최대 8마리 표시) */
+  var friendEls = [];
+  function syncFriends() {
+    friendEls.forEach(function (el) { el.remove(); });
+    friendEls = S.friends.slice(-8).map(function (f) {
+      var el = document.createElement('div');
+      el.className = 'hpIdleFriend'; el.textContent = f.e;
+      el.style.left = (8 + Math.random() * 78) + 'vw';
+      el.style.bottom = (262 + Math.random() * 50) + 'px';
+      document.body.appendChild(el);
+      return el;
+    });
+  }
+  setInterval(function () {
+    friendEls.forEach(function (el) {
+      el.style.left = (8 + Math.random() * 78) + 'vw';
+      el.style.bottom = (262 + Math.random() * 50) + 'px';
+    });
+  }, 4200);
+
+  eggBtn.addEventListener('click', function () {
+    var c = eggCost();
+    if (S.jelly < c) return;
+    S.jelly -= c;
+    var tot = FRIENDS.reduce(function (a, f) { return a + f.w; }, 0);
+    var roll = Math.random() * tot, pick = FRIENDS[0];
+    for (var i = 0; i < FRIENDS.length; i++) { roll -= FRIENDS[i].w; if (roll <= 0) { pick = FRIENDS[i]; break; } }
+    S.friends.push({ e: pick.e, n: pick.n, r: pick.r, p: pick.p });
+    save(); render(); syncFriends();
+    msg('🥚 ' + pick.r + ' ' + pick.n + ' ' + pick.e + ' 부화! 초당 +' + pick.p);
+  });
+
+  pill.addEventListener('click', function () { render(); panel.classList.add('open'); });
+  document.getElementById('hpIdleClose').addEventListener('click', function () { panel.classList.remove('open'); });
+  panel.addEventListener('click', function (ev) { if (ev.target === panel) panel.classList.remove('open'); });
+
+  /* 쓰다듬기 적립: 펫 캔버스 영역 안 터치/문지르기 (버튼·패널 제외) */
+  var lastTap = 0, stroking = false;
+  function inPetArea(x, y) {
+    var c = document.getElementById('petCanvas');
+    if (!c) return false;
+    var r = c.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  }
+  function award(x, y) {
+    var now = Date.now();
+    if (now - lastTap < 280) return;
+    lastTap = now;
+    var n = tapPower();
+    add(n);
+    var f = document.createElement('div');
+    f.className = 'hpIdleFloat'; f.textContent = '+' + n + ' 🍬';
+    f.style.left = (x - 18) + 'px'; f.style.top = (y - 24) + 'px';
+    document.body.appendChild(f);
+    setTimeout(function () { f.remove(); }, 1000);
+  }
+  document.addEventListener('pointerdown', function (ev) {
+    if (ev.target.closest && ev.target.closest('#hpIdlePill,#hpIdlePanel,#hpIdleOffline,button')) return;
+    if (!inPetArea(ev.clientX, ev.clientY)) return;
+    stroking = true; award(ev.clientX, ev.clientY);
+  }, true);
+  document.addEventListener('pointermove', function (ev) {
+    if (stroking && inPetArea(ev.clientX, ev.clientY)) award(ev.clientX, ev.clientY);
+  }, true);
+  ['pointerup', 'pointercancel'].forEach(function (t) {
+    document.addEventListener(t, function () { stroking = false; }, true);
+  });
+
+  /* 초당 자동 적립 */
+  setInterval(function () {
+    var ps = perSec();
+    if (ps > 0) add(ps);
+    S.last = Date.now();
+  }, 1000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { S.last = Date.now(); save(); } });
+  window.addEventListener('pagehide', function () {
+    S.last = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  });
+
+  /* 방치(오프라인) 보상: 최대 8시간 */
+  (function offline() {
+    var ps = perSec();
+    var awaySec = Math.floor((Date.now() - S.last) / 1000);
+    if (ps > 0 && awaySec >= 60) {
+      var gain = ps * Math.min(awaySec, 8 * 3600);
+      var box = document.getElementById('hpIdleOffline');
+      document.getElementById('hpIdleOfflineAmt').textContent = '🍬 +' + fmt(gain);
+      var mins = Math.floor(awaySec / 60);
+      document.getElementById('hpIdleOfflineSub').textContent =
+        (mins >= 60 ? Math.floor(mins / 60) + '시간 ' + (mins % 60) + '분' : mins + '분') + ' 동안 친구들이 모아뒀어요';
+      box.classList.add('open');
+      document.getElementById('hpIdleClaim').addEventListener('click', function () {
+        box.classList.remove('open'); add(gain);
+      }, { once: true });
+    }
+  })();
+
+  render(); syncFriends();
+})();
+</script>
 </body>
 </html>
