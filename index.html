@@ -5405,6 +5405,14 @@ const Rank = (function () {
     font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#5b4636;max-width:340px;width:100%;
     box-shadow:0 12px 40px rgba(90,60,30,.35)}
   #hpIdleOffline .big{font-size:30px;font-weight:800;color:#f08c1e;margin:8px 0}
+  #hpIdlePill{transition:transform .15s}
+  #hpIdlePill.tick{transform:scale(1.07)}
+  #hpIdleJelly{min-width:1ch;font-variant-numeric:tabular-nums}
+  .hpIdleAutoHand{position:fixed;z-index:56;pointer-events:none;font-size:34px;
+    filter:drop-shadow(0 3px 4px rgba(90,60,30,.35));transition:left 1.6s ease-in-out,top 1.6s ease-in-out}
+  .hpIdleHeart{position:fixed;z-index:56;pointer-events:none;font-size:18px;animation:hpIdleUp 1.2s ease-out forwards}
+  #hpIdleOffline .rate{background:#fff;border:1px solid #f0e2cc;border-radius:12px;padding:10px;margin:10px 0;font-size:13px;line-height:1.7}
+  .hpIdleGoal{background:#fff3df;border:1px dashed #f0c98a;border-radius:14px;padding:11px 12px;margin:10px 0;font-size:13px;line-height:1.6}
 </style>
 <button id="hpIdlePill" type="button" aria-label="젤리 성장 열기">🍬 <span id="hpIdleJelly">0</span><small id="hpIdleRate"></small></button>
 <div id="hpIdlePanel" role="dialog" aria-label="젤리 성장">
@@ -5412,6 +5420,7 @@ const Rank = (function () {
     <button id="hpIdleClose" type="button" aria-label="닫기">✕</button>
     <h2>🍬 젤리 성장</h2>
     <div class="sub" id="hpIdleSub"></div>
+    <div class="hpIdleGoal" id="hpIdleGoal"></div>
     <div id="hpIdleRows"></div>
     <div class="hpIdleRow">
       <div class="ic">🥚</div>
@@ -5427,7 +5436,8 @@ const Rank = (function () {
     <div style="font-size:40px">🍬</div>
     <b>자리 비운 동안 모였어요!</b>
     <div class="big" id="hpIdleOfflineAmt"></div>
-    <div id="hpIdleOfflineSub" style="color:#a07a55;font-size:13px;margin-bottom:16px"></div>
+    <div id="hpIdleOfflineSub" style="color:#a07a55;font-size:13px"></div>
+    <div class="rate" id="hpIdleOfflineRate"></div>
     <button class="hpIdleBuy" id="hpIdleClaim" type="button" style="font-size:15px;padding:12px 28px">받기</button>
   </div>
 </div>
@@ -5466,13 +5476,18 @@ const Rank = (function () {
 
   function tapPower() { return 1 + S.lv.tap; }
   function perSec() {
-    var v = S.lv.auto + S.lv.basket * 5;
+    var v = 1 + S.lv.auto + S.lv.basket * 5; /* 몽글이 기본 생산 +1/초: 처음부터 방치가 돌아감 */
     for (var i = 0; i < S.friends.length; i++) v += +S.friends[i].p || 0;
     return v;
   }
   function cost(u) { return Math.ceil(u.base * Math.pow(u.grow, S.lv[u.id])); }
   function eggCost() { return Math.ceil(EGG_BASE * Math.pow(1.55, S.friends.length)); }
-  function fmt(n) { return Math.floor(n).toLocaleString('ko-KR'); }
+  function fmt(n) {
+    n = Math.floor(n);
+    if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
+    if (n >= 1000000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '만';
+    return n.toLocaleString('ko-KR');
+  }
 
   var saveT = null;
   function save() {
@@ -5493,6 +5508,7 @@ const Rank = (function () {
   var eggBtn = document.getElementById('hpIdleEgg');
   var friendsEl = document.getElementById('hpIdleFriends');
   var msgEl = document.getElementById('hpIdleMsg');
+  var goalEl = document.getElementById('hpIdleGoal');
 
   UPGRADES.forEach(function (u) {
     var row = document.createElement('div');
@@ -5503,7 +5519,7 @@ const Rank = (function () {
     btn.addEventListener('click', function () {
       var c = cost(u);
       if (S.jelly < c) return;
-      S.jelly -= c; S.lv[u.id]++; save(); render();
+      S.jelly -= c; S.lv[u.id]++; save(); render(); syncAutoHand();
       msg(u.name + ' Lv.' + S.lv[u.id] + ' 달성! 🎉');
     });
     row.appendChild(btn);
@@ -5516,7 +5532,7 @@ const Rank = (function () {
   function render() {
     jellyEl.textContent = fmt(S.jelly);
     var ps = perSec();
-    rateEl.textContent = ps > 0 ? '+' + fmt(ps) + '/초' : '';
+    rateEl.textContent = '+' + fmt(ps) + '/초';
     subEl.textContent = '젤리 ' + fmt(S.jelly) + '개 · 쓰다듬기 +' + fmt(tapPower()) +
       ' · 자동 +' + fmt(ps) + '/초 · 누적 ' + fmt(S.total) + '개';
     UPGRADES.forEach(function (u) {
@@ -5529,6 +5545,8 @@ const Rank = (function () {
     var ec = eggCost();
     eggBtn.textContent = '🍬 ' + fmt(ec);
     eggBtn.disabled = S.jelly < ec;
+    goalEl.innerHTML = '⏰ <b>방치 보상</b> · 앱을 닫아도 초당 +' + fmt(ps) + '개씩, <b>최대 8시간</b>까지 쌓여요. 돌아오면 한 번에 받아요!<br>' +
+      '💤 지금 닫고 1시간 뒤 오면 <b>🍬 +' + fmt(ps * 3600) + '</b> · 8시간이면 <b>🍬 +' + fmt(ps * 28800) + '</b>';
     friendsEl.innerHTML = S.friends.length
       ? '<b>함께하는 친구 ' + S.friends.length + '마리</b><br>' +
         S.friends.map(function (f) { return f.e + ' ' + f.n + ' (' + f.r + ', +' + f.p + '/초)'; }).join(' · ')
@@ -5603,12 +5621,50 @@ const Rank = (function () {
     document.addEventListener(t, function () { stroking = false; }, true);
   });
 
-  /* 초당 자동 적립 */
+  /* 자동 적립: 0.1초마다 나눠 넣어 카운터가 실시간으로 차오르는 게 보이게 */
+  var tickCount = 0;
   setInterval(function () {
     var ps = perSec();
-    if (ps > 0) add(ps);
-    S.last = Date.now();
-  }, 1000);
+    S.jelly += ps / 10; S.total += ps / 10; S.last = Date.now();
+    jellyEl.textContent = fmt(S.jelly);
+    tickCount++;
+    if (tickCount % 10 === 0) {
+      save(); render();
+      pill.classList.add('tick');
+      setTimeout(function () { pill.classList.remove('tick'); }, 160);
+      var r = pill.getBoundingClientRect();
+      var f = document.createElement('div');
+      f.className = 'hpIdleFloat'; f.textContent = '+' + fmt(ps) + ' 🍬';
+      f.style.left = (r.left + 24) + 'px'; f.style.top = (r.top - 8) + 'px';
+      f.style.fontSize = '13px';
+      document.body.appendChild(f);
+      setTimeout(function () { f.remove(); }, 1000);
+    }
+  }, 100);
+
+  /* 자동 쓰다듬기 체감: 손이 펫 위를 돌아다니며 하트를 띄움 (Lv.1부터) */
+  var autoHand = null;
+  function syncAutoHand() {
+    if (S.lv.auto > 0 && !autoHand) {
+      autoHand = document.createElement('div');
+      autoHand.className = 'hpIdleAutoHand'; autoHand.textContent = '🤖🖐️';
+      document.body.appendChild(autoHand); moveAutoHand();
+    } else if (S.lv.auto === 0 && autoHand) { autoHand.remove(); autoHand = null; }
+  }
+  function moveAutoHand() {
+    if (!autoHand) return;
+    var c = document.getElementById('petCanvas');
+    var r = c ? c.getBoundingClientRect() : { left: innerWidth * .3, top: innerHeight * .3, width: innerWidth * .4, height: innerHeight * .3 };
+    var x = r.left + r.width * (0.25 + Math.random() * 0.5);
+    var y = r.top + r.height * (0.3 + Math.random() * 0.35);
+    autoHand.style.left = x + 'px'; autoHand.style.top = y + 'px';
+    var h = document.createElement('div');
+    h.className = 'hpIdleHeart'; h.textContent = '💗';
+    h.style.left = (x + 8) + 'px'; h.style.top = (y - 6) + 'px';
+    document.body.appendChild(h);
+    setTimeout(function () { h.remove(); }, 1200);
+  }
+  setInterval(moveAutoHand, 1700);
   document.addEventListener('visibilitychange', function () { if (document.hidden) { S.last = Date.now(); save(); } });
   window.addEventListener('pagehide', function () {
     S.last = Date.now();
@@ -5619,13 +5675,16 @@ const Rank = (function () {
   (function offline() {
     var ps = perSec();
     var awaySec = Math.floor((Date.now() - S.last) / 1000);
-    if (ps > 0 && awaySec >= 60) {
+    if (ps > 0 && awaySec >= 30) {
       var gain = ps * Math.min(awaySec, 8 * 3600);
       var box = document.getElementById('hpIdleOffline');
       document.getElementById('hpIdleOfflineAmt').textContent = '🍬 +' + fmt(gain);
       var mins = Math.floor(awaySec / 60);
       document.getElementById('hpIdleOfflineSub').textContent =
-        (mins >= 60 ? Math.floor(mins / 60) + '시간 ' + (mins % 60) + '분' : mins + '분') + ' 동안 친구들이 모아뒀어요';
+        (mins >= 60 ? Math.floor(mins / 60) + '시간 ' + (mins % 60) + '분' : Math.max(1, mins) + '분') + ' 동안 몽글이와 친구들이 모아뒀어요';
+      document.getElementById('hpIdleOfflineRate').innerHTML =
+        '자동 생산 <b>초당 +' + fmt(ps) + '개</b> × ' + fmt(Math.min(awaySec, 8 * 3600)) + '초' +
+        (awaySec > 8 * 3600 ? '<br>⏰ 최대 8시간까지만 쌓여요 (초과분 제외)' : '<br>⏰ 최대 8시간까지 쌓여요');
       box.classList.add('open');
       document.getElementById('hpIdleClaim').addEventListener('click', function () {
         box.classList.remove('open'); add(gain);
@@ -5633,7 +5692,7 @@ const Rank = (function () {
     }
   })();
 
-  render(); syncFriends();
+  render(); syncFriends(); syncAutoHand();
 })();
 </script>
 </body>
