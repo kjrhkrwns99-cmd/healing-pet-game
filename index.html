@@ -5460,7 +5460,7 @@ const Rank = (function () {
   ];
   var EGG_BASE = 200;
 
-  var S = { jelly: 0, total: 0, lv: { tap: 0, auto: 0, basket: 0 }, friends: [], last: Date.now() };
+  var S = { jelly: 0, total: 0, lv: { tap: 0, auto: 0, basket: 0 }, friends: [], last: Date.now(), pending: 0, pendingAway: 0 };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -5470,6 +5470,7 @@ const Rank = (function () {
         if (o.lv) for (var k in S.lv) S.lv[k] = Math.max(0, Math.floor(+o.lv[k] || 0));
         if (Array.isArray(o.friends)) S.friends = o.friends.filter(function (f) { return f && f.e; }).slice(0, 60);
         S.last = +o.last || Date.now();
+        S.pending = Math.max(0, +o.pending || 0); S.pendingAway = Math.max(0, +o.pendingAway || 0);
       }
     }
   } catch (e) {}
@@ -5675,8 +5676,16 @@ const Rank = (function () {
   (function offline() {
     var ps = perSec();
     var awaySec = Math.floor((Date.now() - S.last) / 1000);
+    /* 받지 않고 닫아도 보상이 사라지지 않게, 계산 즉시 pending으로 저장해둔다 */
     if (ps > 0 && awaySec >= 30) {
-      var gain = ps * Math.min(awaySec, 8 * 3600);
+      S.pending += ps * Math.min(awaySec, 8 * 3600);
+      S.pendingAway += awaySec;
+      S.last = Date.now();
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    }
+    if (S.pending > 0) {
+      awaySec = S.pendingAway || awaySec;
+      var gain = S.pending;
       var box = document.getElementById('hpIdleOffline');
       document.getElementById('hpIdleOfflineAmt').textContent = '🍬 +' + fmt(gain);
       var mins = Math.floor(awaySec / 60);
@@ -5687,7 +5696,10 @@ const Rank = (function () {
         (awaySec > 8 * 3600 ? '<br>⏰ 최대 8시간까지만 쌓여요 (초과분 제외)' : '<br>⏰ 최대 8시간까지 쌓여요');
       box.classList.add('open');
       document.getElementById('hpIdleClaim').addEventListener('click', function () {
-        box.classList.remove('open'); add(gain);
+        box.classList.remove('open');
+        var g = S.pending; S.pending = 0; S.pendingAway = 0;
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+        add(g);
       }, { once: true });
     }
   })();
