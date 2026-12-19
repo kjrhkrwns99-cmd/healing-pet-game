@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#FDF8EE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="healing-pet-release" content="memory-album-20261216">
+<meta name="healing-pet-release" content="eye-greeting-20261219">
 <title>몽글몽글 힐링 펫</title>
 
 <!-- ===================== PWA / 스토어 메타 (배포 패키지 추가분) ===================== -->
@@ -746,7 +746,8 @@ header .hud{gap:3px;flex-shrink:0}
     <p class="itxt">손끝 진동은 지원되는 기기에서만 작동해요. 위쪽의 휴대전화 버튼으로 켜고 끌 수 있어요.</p>
     <a class="ilink" href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침 <span>Privacy Policy ›</span></a>
     <p class="itxt">오른쪽 아래 추억 앨범을 누르면 지금 표정을 담아요. 네 동물의 사진을 합쳐 네 장까지 이 브라우저에 보관할 수 있어요. ‘내 사진’은 앨범에 담지 않아요.</p>
-    <p class="ifoot">© 2026 몽글몽글 힐링 펫</p>
+    <p class="itxt">고양이 볼이나 턱 밑에 손을 1초쯤 가만히 대거나 천천히 쓰다듬은 뒤 손을 떼어 보세요. 잠시 눈을 맞추고 나서 눈을 천천히 감았다 뜨며 답해요.</p>
+  <p class="ifoot">© 2026 몽글몽글 힐링 펫</p>
   </div>
 </div>
 
@@ -2919,6 +2920,7 @@ function onDown(e){
   const r = stage.getBoundingClientRect();
   const pt = {x: e.clientX - r.left, y: e.clientY - r.top};
   if(!touched(pt.x,pt.y))return;
+  clearEyeGreeting();
   pointers.set(key, {x:pt.x, y:pt.y, t:performance.now()});
   const c = getContact(key);
   c.virtual = false; c.down = true;
@@ -2976,10 +2978,11 @@ function onMove(e){
   if(e.preventDefault) e.preventDefault();
 }
 
-function dropPointer(key){
+function dropPointer(key,canceled=false){
   pointers.delete(key);
   const c = cstore.get(key);
   if(c){
+    rememberGentleContact(c,canceled);
     c.down = false;
     if(!touchProfiles[S.cur] && Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY) > 0.015 && !c.virtual){
       const pm = Math.sqrt(c.pullX*c.pullX + c.pullY*c.pullY);
@@ -3004,14 +3007,14 @@ function onUp(e){
 }
 function onCancel(e){
   const key = (e.pointerId === undefined) ? 'm' : e.pointerId;
-  if(pointers.has(key)) dropPointer(key);
+  if(pointers.has(key)) dropPointer(key,true);
 }
 
 stage.addEventListener('pointerdown', onDown, {passive:false});
 stage.addEventListener('pointermove', onMove, {passive:false});
 window.addEventListener('pointerup', onUp);
 window.addEventListener('pointercancel', onCancel);
-window.addEventListener('blur', ()=>{ for(const key of pointers.keys())dropPointer(key); dragging = false; });
+window.addEventListener('blur', ()=>{ for(const key of pointers.keys())dropPointer(key,true); dragging = false; });
 stage.addEventListener('dragstart', e=>e.preventDefault());
 
 function syncAssistUI(){handPrefs()}
@@ -4329,7 +4332,39 @@ function setFeeling(zone,line){
   if(title && title.textContent!==zone)title.textContent=zone;
   if(bubble.textContent!==line) say(line,3200);
 }
+// Optional voluntary slow blink, separate from press depth, spring and rewards.
+const eyeGreeting={held:0,start:0,shown:false,cool:0};
+const greetingSides=part=>part==='cheek'||part==='chin';
+function clearEyeGreeting(){
+ eyeGreeting.held=0;eyeGreeting.start=0;eyeGreeting.shown=false;
+}
+function rememberGentleContact(c,canceled){
+ const m=eyeGreeting,now=performance.now();
+ const can=!canceled&&S.cur==='cat'&&!c.virtual&&!c.outside&&c.down&&pointers.size===0&&
+   greetingSides(c.part)&&m.held>=.90&&now>m.cool&&!document.hidden;
+ m.held=0;
+ if(can){m.start=now+1020;m.shown=false;m.cool=now+3800}
+}
+function smileBack(now,dt,active,part,vel){
+ const m=eyeGreeting;
+ if(S.cur!=='cat')return 0;
+ if(active.length===1&&greetingSides(part)&&vel<=.48){
+  m.held=Math.min(2,m.held+dt);
+ }else if(active.length){m.held=0}
+ if(!m.start||now<m.start||active.length||document.hidden)return 0;
+ if(!m.shown){
+   setFeeling('고양이 · 눈인사','눈을 천천히 감았다 떠요. 잘 받았다는 인사예요.');
+   m.shown=true;
+ }
+ // Keep the existing reduced-motion option: it announces the response but
+ // does not animate a second blink. The regular eye state resumes untouched.
+ const t=now-m.start;
+ if(t>=1200){m.start=0;return 0}
+ if(reduce.matches)return 0;
+ return t<340?smooth01(t/340):t<770?1:1-smooth01((t-770)/430);
+}
 function releaseAll(){
+  clearEyeGreeting();
   for(const [k] of pointers){if(typeof k==='number' && stage.hasPointerCapture?.(k))stage.releasePointerCapture(k);}
   pointers.clear(); cstore.clear();contacts=[];dragging=false;strokePath.length=0;combs.length=0;dust.length=0;parts.length=0;
   for(const h of handList)Object.assign(h,makeHand(h.side));
@@ -4420,7 +4455,8 @@ function bodyStep(now,dt){
  mixPos=clip(mixPos+(closed?dt/.244:-dt/.31),0,1);
  const blinkT=(q.elapsed+1.55)%({cat:5.38,dog:4.13,capybara:7.48,hamster:3.75})[S.cur];
  q.blink=(!q.contact && now>q.until+750 && blinkT<.345)?Math.sin(Math.PI*blinkT/.345):0;
- happyMix=DBG.noHappy?0:Math.max(smooth01(mixPos),q.blink);
+ const greetingMix=smileBack(now,dt,active,part,vel);
+ happyMix=DBG.noHappy?0:Math.max(smooth01(mixPos),q.blink,greetingMix);
  breathT=(breathT+TAU*dt*rate*(1-.26*q.relax))%TAU;
  const inhale=.5-.5*Math.cos(breathT);
  q.rhythm=inhale;
@@ -4667,7 +4703,7 @@ window.__petgame = {
     return {
       renderer: GL.st.ok?'webgl-gentle-touch':'canvas-gentle-touch',
       touch:{...comfort},
-      version: 'memory-album-20261216',
+      version: 'eye-greeting-20261219',
       digits:handList.filter(h=>h.geom&&h.alpha>.05).map(h=>({side:h.side,lead:DIGIT_NAME[h.geom.lead],virtual:h.virtual,points:h.geom.points.map((p,i)=>({name:DIGIT_NAME[i],x:p.x,y:p.y,load:p.load,curl:h.digits[i].c,joints:[...h.digits[i].sy]}))})),
       warp: true, mesh: null, webgl: !!(GL.st.ok), glErr: GL.st.err || '',
       maskOn: !!(GL.st.tex[Pet.id] && GL.st.tex[Pet.id].mask),
@@ -4760,7 +4796,7 @@ window.__petgame = {
     HANDF.force = (amp === null || amp === undefined) ? null : {amp: amp, w: w || 0};
     return HANDF.force;
   },
-  version: 'memory-album-20261216',
+  version: 'eye-greeting-20261219',
   /* test-only: advance the springs by a fixed dt without waiting for animation frames */
   stepSpring(dt, n){
     dt = dt || 1/60; n = n || 1;
